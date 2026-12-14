@@ -4,9 +4,10 @@
    toda operação passa por /api/eventos, que valida sessão, permissão, escopo e CSRF. */
 let SESSAO = null;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODULO_DA_VIEW = { inicio: 'inicio', plansem: 'plansem', planorc: 'planorc', pdca: 'pdca', tasks: 'tasks', mapa: 'mapa', governanca: 'governanca' };
+const MODULO_DA_VIEW = { inicio: 'inicio', plansem: 'plansem', planorc: 'planorc', capex: 'planorc', pdca: 'pdca', tasks: 'tasks', mapa: 'mapa', governanca: 'governanca' };
 const pode = (mod, acao) => Boolean(SESSAO && SESSAO.permissoes[mod] && SESSAO.permissoes[mod].includes(acao));
-const podeVer = view => pode(MODULO_DA_VIEW[view] || view, 'consultar');
+// Módulos das demais frentes ainda são prévias "em breve": visíveis a quem acessa o portal.
+const podeVer = view => (typeof MODULO_FUTURO !== 'undefined' && MODULO_FUTURO[view]) ? pode('inicio', 'consultar') : pode(MODULO_DA_VIEW[view] || view, 'consultar');
 const podeEditar = mod => pode(mod, 'editar');
 
 async function api(url, { method = 'GET', corpo } = {}) {
@@ -72,6 +73,7 @@ function aplicarPerfil() {
   selo.textContent = nomes[SESSAO.ambiente] ?? SESSAO.ambiente; selo.hidden = !selo.textContent;
   // Menu e abas: só módulos que o perfil consulta
   document.querySelectorAll('#nav a[data-v]').forEach(a => { if (!a.dataset.g) a.hidden = !podeVer(a.dataset.v); });
+  document.querySelectorAll('#nav .sb-grupo').forEach(gr => { gr.hidden = ![...gr.querySelectorAll('a[data-v]')].some(a => !a.hidden); });
   const grupo = document.querySelector('#nav .nav-grupo');
   if (grupo) {
     const algum = podeVer('plansem') || podeVer('planorc');
@@ -100,6 +102,9 @@ document.addEventListener('click', e => {
   else if (a === 'mover') mover(Number(el.dataset.id), Number(el.dataset.dir));
   else if (a === 'abrir-desvio') abrirDesvio(Number(el.dataset.id));
   else if (a === 'sair') sair();
+  else if (a === 'abrir-menu') abrirMenu();
+  else if (a === 'fechar-menu') fecharMenu();
+  else if (a === 'alternar-menu') alternarMenu();
 });
 
 async function iniciar() {
@@ -186,20 +191,149 @@ let state = {
   decididos:{}
 };
 
+/* ============ FRENTES E MÓDULOS ============ */
+// Mapa completo do Seeds Hub. Módulos com "ativo" funcionam no piloto; os demais abrem uma prévia "em breve".
+const FRENTES = [
+  {id:'compras',n:1,nome:'Compras e Pagamentos',resp:'Gabriela Kulman · Bianca Polesello',itens:[
+    {id:'m-solicitacoes',nome:'Solicitações das fazendas',desc:'Pedidos de itens feitos pelas fazendas no Power Apps e acompanhados até a abertura da requisição.',sist:['Power Apps','Microsoft Lists'],kpis:['Solicitações em aberto','Aguardando requisição','Atendidas no mês','Tempo médio até a RC'],cols:['Solicitação','Fazenda','Item','Data','Situação']},
+    {id:'m-requisicoes',nome:'Requisições e ordens de compra',desc:'Requisições abertas no SAP, cotação e ordem de compra conduzidas por Suprimentos com o aval da área.',sist:['SAP'],kpis:['RCs abertas','Em cotação','OCs emitidas','Valor comprometido'],cols:['RC','OC','Fornecedor','Valor','Situação']},
+    {id:'m-pagamentos',nome:'Entregas e pagamentos',desc:'Situação de ponta a ponta até a entrega na fazenda ou o pagamento do fornecedor, reaproveitando as ferramentas existentes.',sist:['SAP'],kpis:['Entregas previstas','Entregues','Pagamentos a vencer','Pagamentos em atraso'],cols:['OC','Fornecedor','Entrega','Vencimento','Situação']}]},
+  {id:'estoques',n:2,nome:'Estoques e Expedição',resp:'Guilherme Nunes · Gabriela Kulman',itens:[
+    {id:'m-inventario',nome:'Inventário de insumos de TSI',desc:'Comparação do estoque físico com o saldo registrado, com divergências e ajustes.',sist:['SAP','Planilhas'],kpis:['Itens inventariados','Divergências','Acurácia','Último inventário'],cols:['Insumo','Unidade','Físico','Registrado','Diferença']},
+    {id:'m-alocacao',nome:'Alocação de lotes',desc:'Cruzamento dos pedidos do Salesforce com o estoque disponível, alocando lotes conforme qualidade e destinação.',sist:['Salesforce','SimpleFarm'],kpis:['Pedidos a alocar','Lotes disponíveis','Alocados','Pendências de qualidade'],cols:['Pedido','Cliente','Cultivar','Lote','Situação']},
+    {id:'m-tratamento',nome:'Programação de tratamento',desc:'Programação do tratamento conforme o pacote contratado e a janela de entrega.',sist:['SAP','SimpleFarm'],kpis:['Ordens programadas','Na janela','Fora da janela','Capacidade usada'],cols:['Ordem','Pacote','Lote','Janela','Situação']},
+    {id:'m-expedicao',nome:'Expedição e faturamento',desc:'Acompanhamento da expedição e do faturamento dos pedidos alocados.',sist:['SimpleFarm','Agrotis'],kpis:['Cargas previstas','Expedidas','Faturadas','Pendentes'],cols:['Pedido','Carga','Destino','Data','Situação']}]},
+  {id:'regulacao',n:3,nome:'Regulação e Suporte às Unidades',resp:'Edilson Souza',itens:[
+    {id:'m-sei',nome:'Peticionamentos SEI · MAPA',desc:'Acompanhamento dos processos peticionados no SEI junto ao MAPA, com prazos e responsáveis.',sist:['SEI'],kpis:['Processos abertos','Aguardando MAPA','Prazos na semana','Concluídos no ano'],cols:['Processo','Assunto','Unidade','Prazo','Situação']},
+    {id:'m-campos',nome:'Inscrição de campos e mapas',desc:'Inscrição de campos de produção e mapas de produção que outras frentes precisam consultar.',sist:['SEI','Planilhas'],kpis:['Campos inscritos','Pendentes','Área inscrita','Mapas entregues'],cols:['Campo','Fazenda','Cultivar','Área','Situação']},
+    {id:'m-renasem',nome:'RENASEM de colaboradores e unidades',desc:'Controle de inscrições e renovações no RENASEM de colaboradores e unidades.',sist:['MAPA'],kpis:['Registros ativos','A renovar em 90 dias','Vencidos','Unidades cobertas'],cols:['Registro','Titular','Tipo','Validade','Situação']},
+    {id:'m-grus',nome:'Pagamentos de GRUs',desc:'Emissão e pagamento das GRUs ligadas aos processos regulatórios.',sist:['SEI','SAP'],kpis:['GRUs emitidas','A pagar','Pagas no mês','Valor no ano'],cols:['GRU','Processo','Valor','Vencimento','Situação']}]},
+  {id:'orcamento',n:4,nome:'Orçamento, Custos e Investimentos',resp:'Eduardo Reis · Valmir Neto',piloto:true,itens:[
+    {id:'plansem',nome:'Planejamento de Sementes',ativo:true,ic:'semente'},
+    {id:'planorc',nome:'Planejamento Orçamentário',ativo:true,ic:'plan'},
+    {id:'pdca',nome:'PDCA de Despesas',ativo:true,ic:'pdca'},
+    {id:'capex',nome:'CAPEX',ativo:true,ic:'capex'},
+    {id:'m-dre',nome:'DRE gerencial',desc:'Projeção de despesas validada no PDCA subsidiando a linha de despesas da DRE, com período, origem e versão. A consolidação e o envio do CPV seguem com o time de Custos e Orçamento da companhia.',sist:['SAC','Planilhas'],kpis:['Linhas alimentadas','Versão enviada','Diferença conciliada','Último envio'],cols:['Linha','Período','Origem','Versão','Situação']},
+    {id:'m-mercado',nome:'Inteligência de Mercado',desc:'Capacidade futura proposta: indexadores de contratos, demanda por cultura e referências de mercado para o planejamento.',sist:['A definir'],kpis:['Indicadores acompanhados','Atualizados','Alertas','Última leitura'],cols:['Indicador','Fonte','Valor','Data','Tendência'],futuro:true}]},
+  {id:'contratos',n:5,nome:'Parcerias e Contratos de Produção',resp:'Gabriela Kulman · Bianca Polesello',itens:[
+    {id:'m-cooperados',nome:'Contratos com cooperados',desc:'Contratos com cooperados produtores: condições pactuadas, volumes e situação das tratativas.',sist:['eLaw','E-mail'],kpis:['Contratos vigentes','Em negociação','Volume contratado','A renovar'],cols:['Contrato','Cooperado','Cultivar','Volume','Situação']},
+    {id:'m-beneficiamento',nome:'Parceiros de beneficiamento',desc:'Contratos com parceiros de beneficiamento e capacidade contratada por safra.',sist:['eLaw'],kpis:['Parceiros ativos','Capacidade contratada','Utilizada','Pendências'],cols:['Parceiro','Unidade','Capacidade','Utilizado','Situação']},
+    {id:'m-vencimentos',nome:'Volumes, vencimentos e pagamentos',desc:'Vencimentos e pagamentos dos contratos, que podem alimentar Planejamento e Orçamento após validação.',sist:['eLaw','SAP'],kpis:['Vencimentos no mês','Pagamentos previstos','Pagos','Em atraso'],cols:['Contrato','Parcela','Valor','Vencimento','Situação']}]},
+  {id:'indicadores',n:6,nome:'Indicadores e Automação',resp:'Guilherme Nunes · Valmir Neto',itens:[
+    {id:'m-paineis',nome:'Painéis Power BI',desc:'Painéis da área integrados ao Hub, com o mesmo acesso e a mesma fonte de cada frente.',sist:['Power BI'],kpis:['Painéis publicados','Atualizados hoje','Com falha','Acessos no mês'],cols:['Painel','Frente','Fonte','Atualização','Situação']},
+    {id:'m-relatorios',nome:'Relatórios e automações',desc:'Relatórios em HTML e automações por regras: importações, validações, conciliações e sincronizações.',sist:['HTML','Scripts'],kpis:['Automações ativas','Execuções no mês','Falhas','Horas poupadas'],cols:['Automação','Frente','Frequência','Última execução','Situação']},
+    {id:'m-agente',nome:'Agentes de IA',desc:'Agentes supervisionados que consultam fontes autorizadas e preparam análises preliminares. O primeiro candidato é o agente de desvios do PDCA.',sist:['IA'],kpis:['Agentes ativos','Análises preparadas','Validadas','Custo por análise'],cols:['Agente','Frente','Análise','Revisor','Situação'],futuro:true}]},
+];
+const TRANSVERSAL = [{id:'tasks',nome:'Tasks of Seeds Production',ic:'tasks'},{id:'mapa',nome:'Mapa da área',ic:'mapa'},{id:'governanca',nome:'Governança',ic:'gov'}];
+const MODULO_FUTURO = {};
+FRENTES.forEach(f=>f.itens.forEach(m=>{ if(!m.ativo) MODULO_FUTURO[m.id]={...m,frente:f}; }));
+const ICS = {
+  inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>',
+  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9M8.5 6h7"/></svg>',
+  gov:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>',
+};
+function icone(k){ return ICS[k] || (typeof IC!=='undefined' && IC[k]) || ICS.inicio; }
+function renderSidebar(){
+  const item=(id,nome,ic,inativo)=>`<a class="sb-item ${inativo?'inativo':''}" data-v="${id}" href="#${id}" title="${nome}${inativo?' · em breve':''}">${ic?`<span class="sb-ico">${icone(ic)}</span>`:''}<span class="sb-rot">${nome}</span>${inativo?'<span class="em-breve">em breve</span>':''}</a>`;
+  document.getElementById('nav').innerHTML =
+    item('inicio','Início','inicio') +
+    `<div class="sb-sec">Frentes</div>` +
+    FRENTES.map(f=>`<details class="sb-grupo ${f.piloto?'piloto':'futuro'}" ${f.piloto?'open':''}>
+      <summary title="${f.nome}"><span class="sb-num">0${f.n}</span><span class="sb-gtxt">${f.nome}<small>${f.resp}</small></span>${f.piloto?'<span class="sb-selo">Piloto</span>':''}<span class="sb-chev">${ICS.chev}</span></summary>
+      <div class="sb-itens">${f.itens.map(m=>item(m.id,m.nome,null,!m.ativo)).join('')}</div></details>`).join('') +
+    `<div class="sb-sec">Transversal</div>` + TRANSVERSAL.map(t=>item(t.id,t.nome,t.ic)).join('');
+}
+function abrirMenu(){ document.body.classList.add('sb-aberto'); }
+function fecharMenu(){ document.body.classList.remove('sb-aberto'); }
+function alternarMenu(){
+  const r=document.body.classList.toggle('sb-recolhido');
+  try{ localStorage.setItem('sh_menu_recolhido', r?'1':'0'); }catch(e){}
+}
+try{ if(localStorage.getItem('sh_menu_recolhido')==='1') document.body.classList.add('sb-recolhido'); }catch(e){}
+
+function renderFrentesHome(){
+  document.getElementById('frentesHome').innerHTML = FRENTES.map(f=>{
+    const ativos=f.itens.filter(m=>m.ativo).length;
+    return `<div class="card frente ${f.piloto?'piloto':''}" data-ir="${f.itens[0].id}">
+      <div class="topo"><span class="n">0${f.n}</span>${f.piloto?'<span class="tag t-validado">Piloto ativo</span>':'<span class="tag t-dev">Em breve</span>'}</div>
+      <h3>${f.nome}</h3><div class="resp">${f.resp}</div>
+      <ul>${f.itens.map(m=>`<li class="${m.ativo?'on':''}">${m.nome}</li>`).join('')}</ul>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:auto">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
+    </div>`;}).join('');
+}
+
+function renderModulo(m){
+  const f=m.frente;
+  // Conexões da frente a partir dos fluxos da rede (origem → destino · informação)
+  const nomeNo = id => { const n=REDE_NOS.find(x=>x.id===id); return n ? (n.label || (APPS.find(a=>a.k===n.app)||{}).nome || id) : id; };
+  const noDaFrente = {compras:'compras',estoques:'estoques',regulacao:'regulacao',contratos:'contratos',indicadores:'indicadores',orcamento:'dre'}[f.id];
+  const conex=REDE_LIG.filter(l=>l[0]===noDaFrente||l[1]===noDaFrente).map(l=>[nomeNo(l[0]),'',l[2],nomeNo(l[1]),'']);
+  document.getElementById('v-modulo').innerHTML = `
+  <div class="cab-mod">
+    <div><span class="eyebrow">Frente 0${f.n} · ${f.nome}</span><h1>${m.nome}</h1><p>${m.desc}</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <span class="tag ${m.futuro?'t-proposto':'t-dev'}" style="background:#fff">${m.futuro?'Capacidade futura proposta':'Em breve · módulo a desenvolver'}</span>
+      <div style="display:flex;gap:8px"><button class="btn btn-claro btn-sm" disabled title="Disponível após o desenvolvimento">Abrir app</button><button class="btn btn-claro btn-sm" disabled title="Disponível após o desenvolvimento">Exportar</button></div>
+    </div>
+  </div>
+  <div class="mod-info">
+    <div class="card"><h4>Responsáveis</h4><p><b>${f.resp}</b></p><p style="color:var(--muted);font-size:12px;margin-top:4px">Validam regras, dados e entregas da frente.</p></div>
+    <div class="card"><h4>Sistemas e controles hoje</h4><div style="display:flex;flex-wrap:wrap;gap:6px">${m.sist.map(x=>`<span class="chip">${x}</span>`).join('')}</div><p style="color:var(--muted);font-size:12px;margin-top:8px">Continuam como referência dos registros sob sua responsabilidade.</p></div>
+    <div class="card"><h4>Situação no Seeds Hub</h4><p>${m.futuro?'Proposta para fases futuras, depois do piloto.':'Mapeamento com a frente pendente. Entra após os resultados do piloto.'}</p></div>
+  </div>
+  <div class="previa">
+    <div class="faixa-previa"><span>Prévia · disponível após o mapeamento com a frente</span></div>
+    <div class="conteudo">
+      <div class="grid g4">${m.kpis.map(k=>`<div class="card kpi"><div class="rot">${k}</div><div class="val num">—</div><div class="esq" style="width:60%;margin-top:8px"></div></div>`).join('')}</div>
+      <div class="card" style="margin-top:16px;padding:8px 8px 14px">
+        <table class="tabela"><thead><tr>${m.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${[1,2,3,4,5].map(i=>`<tr>${m.cols.map((c,j)=>`<td><span class="esq" style="width:${40+((i*7+j*13)%50)}%"></span></td>`).join('')}</tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3 style="font-size:15px;color:var(--verde-900);margin-bottom:12px">Próximos passos</h3>
+      <ol class="passos-mod"><li>Ouvir ${f.resp.split(' · ')[0]} e mapear a rotina e as informações que outras frentes consomem</li><li>Validar regras, fontes oficiais e responsáveis pela validação</li><li>Definir com a TI a integração com ${m.sist[0]} e o acesso pelo Hub</li><li>Priorizar a entrada após os resultados do piloto</li></ol></div>
+    <div class="card"><h3 style="font-size:15px;color:var(--verde-900);margin-bottom:12px">Conexões previstas com outras frentes</h3>
+      ${conex.length?conex.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #EEF3F0;font-size:12.5px"><b>${c[0]} → ${c[3]}</b><div style="color:var(--muted)">${c[2]}</div></div>`).join(''):'<div class="vazio">Conexões a identificar no mapeamento da frente.</div>'}
+    </div>
+  </div>`;
+}
+
+function renderCapex(){
+  const cp=CAPEX.reduce((a,x)=>a+x.prev,0), cd=CAPEX.reduce((a,x)=>a+x.desemb,0), atras=CAPEX.filter(c=>c.status.startsWith('Atras')).length;
+  document.getElementById('kpisCapex').innerHTML=`
+    <div class="card kpi"><div class="rot">Previsto no cronograma</div><div class="val num">R$ ${fmt(cp)} mil</div><div class="det">${CAPEX.length} ordens de investimento</div></div>
+    <div class="card kpi"><div class="rot">Desembolsado</div><div class="val num">R$ ${fmt(cd)} mil</div><div class="det">${fmt(cd/cp*100)}% executado</div><div class="barra"><i style="width:${cd/cp*100}%;background:var(--verde-700)"></i></div></div>
+    <div class="card kpi"><div class="rot">A desembolsar</div><div class="val num">R$ ${fmt(cp-cd)} mil</div><div class="det">Até o fim da safra</div></div>
+    <div class="card kpi"><div class="rot">Ordens atrasadas</div><div class="val num">${atras}</div><div class="det">Visíveis ao PDCA e ao agente</div></div>`;
+  document.getElementById('tCapex').innerHTML = CAPEX.map(c=>`<tr><td>${c.nome}</td><td>${c.ordem}</td><td>${c.mes}</td><td class="r num">${fmt(c.prev)}</td><td class="r num">${fmt(c.desemb)}</td><td class="r num">${fmt(c.desemb/c.prev*100)}%</td>
+    <td><span class="tag ${c.status.startsWith('Atras')?'t-depende':c.status==='Concluído'?'t-existe':'t-validado'}">${c.status}</span></td></tr>`).join('');
+}
+
 /* ============ NAVEGAÇÃO ============ */
 function ir(v){
   if(!podeVer(v)){ toast('Seu perfil não tem acesso a este módulo.'); return; }
   location.hash = v;
 }
+const existeView = v => Boolean(document.getElementById('v-'+v) || MODULO_FUTURO[v]);
 function mostrar(){
   let v = (location.hash||'#inicio').slice(1);
-  if(!document.getElementById('v-'+v) || !podeVer(v)){ v='inicio'; history.replaceState(null,'','#inicio'); }
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('ativa', s.id==='v-'+v));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('ativo', a.dataset.g ? v.startsWith('plan') : a.dataset.v===v));
+  if(!existeView(v) || !podeVer(v)){ v='inicio'; history.replaceState(null,'','#inicio'); }
+  if(MODULO_FUTURO[v]) renderModulo(MODULO_FUTURO[v]);
+  const alvo = MODULO_FUTURO[v] ? 'modulo' : v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('ativa', s.id==='v-'+alvo));
+  document.querySelectorAll('#nav a[data-v]').forEach(a=>a.classList.toggle('ativo', a.dataset.v===v));
+  document.querySelectorAll('#nav .sb-grupo').forEach(g=>{ if(g.querySelector('a.ativo')) g.open=true; });
   document.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('on', b.dataset.go===v));
+  fecharMenu();
   window.scrollTo({top:0});
 }
-document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>ir(a.dataset.v));
+document.getElementById('nav').addEventListener('click',e=>{
+  if(e.target.closest('summary') && document.body.classList.contains('sb-recolhido')) alternarMenu(); // menu recolhido: abre ao clicar numa frente
+  const a=e.target.closest('a[data-v]'); if(!a) return; e.preventDefault(); ir(a.dataset.v);
+});
 window.addEventListener('hashchange',mostrar);
 
 function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200);}
@@ -214,6 +348,10 @@ const IC = {
   capex:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/></svg>',
   dre:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>',
   ia:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><path d="M10 12h4"/></svg>',
+  reg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="m10 14 2 2 4-4"/></svg>',
+  contrato:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13l3 3 7-7"/><path d="M3 12l4 4"/><path d="M14 6l2-2 5 5-2 2"/><path d="M3 8l5-5 3 3"/></svg>',
+  bi:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14v-3M11 14V9M15 14v-5M19 14v-2"/><path d="M8 21h8"/></svg>',
+  mercado:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   caixa:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'
 };
 
@@ -245,13 +383,18 @@ const APPS = [
   {k:'planejamento',nome:'Planejamento de Sementes e Orçamentário',d:'Um app com dois módulos: cenários de produção e versões orçamentárias, com premissas registradas.',ic:IC.plan,tag:['t-dev','Em desenvolvimento'],ia:'ChatGPT',view:'plansem'},
   {k:'pdca',nome:'PDCA de Despesas',d:'Orçado × realizado, desvios e projeção de fechamento por CC.',ic:IC.pdca,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'pdca'},
   {k:'tasks',nome:'Tasks of Seeds Production',d:'Ações com responsável, prazo e status ligados à decisão de origem.',ic:IC.tasks,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'tasks'},
-  {k:'capex',nome:'CAPEX',d:'Investimentos e cronograma de desembolsos. Referência: BI corporativo e SAP.',ic:IC.capex,tag:['t-existe','BI existe hoje'],view:'planorc'},
+  {k:'capex',nome:'CAPEX',d:'Investimentos e cronograma de desembolsos. Referência: BI corporativo e SAP.',ic:IC.capex,tag:['t-existe','BI existe hoje'],view:'capex'},
   {k:'agente',nome:'Agente de desvios',d:'Reúne evidências e sugere hipóteses a verificar. A pessoa valida.',ic:IC.ia,tag:['t-proposto','Proposto'],view:'pdca'},
-  {k:'dre',nome:'DRE gerencial',d:'Projeção validada no PDCA subsidiando a linha de despesas, com versão e origem.',ic:IC.dre,tag:['t-proposto','Expansão'],futuro:1},
-  {k:'compras',nome:'Compras e Pagamentos',d:'Situação ponta a ponta da solicitação da fazenda ao pagamento.',ic:IC.caixa,tag:['t-proposto','Próxima frente'],futuro:1},
-  {k:'estoques',nome:'Estoques e Expedição',d:'Inventário de TSI, alocação de lotes e programação de tratamento.',ic:IC.caixa,tag:['t-proposto','Próxima frente'],futuro:1}
+  {k:'dre',nome:'DRE gerencial',d:'Projeção validada no PDCA subsidiando a linha de despesas, com versão e origem.',ic:IC.dre,tag:['t-proposto','Expansão'],futuro:1,view:'m-dre'},
+  {k:'compras',nome:'Compras e Pagamentos',d:'Situação ponta a ponta da solicitação da fazenda ao pagamento.',ic:IC.caixa,tag:['t-dev','Em breve'],futuro:1,view:'m-solicitacoes'},
+  {k:'estoques',nome:'Estoques e Expedição',d:'Inventário de TSI, alocação de lotes e programação de tratamento.',ic:IC.caixa,tag:['t-dev','Em breve'],futuro:1,view:'m-alocacao'},
+  {k:'regulacao',nome:'Regulação e Suporte',d:'Peticionamentos SEI/MAPA, inscrição de campos, RENASEM e GRUs.',ic:IC.reg,tag:['t-dev','Em breve'],futuro:1,view:'m-sei'},
+  {k:'contratos',nome:'Parcerias e Contratos',d:'Contratos com cooperados e parceiros de beneficiamento, volumes e vencimentos.',ic:IC.contrato,tag:['t-dev','Em breve'],futuro:1,view:'m-cooperados'},
+  {k:'indicadores',nome:'Indicadores e Automação',d:'Painéis Power BI, relatórios e automações integrados ao Hub.',ic:IC.bi,tag:['t-dev','Em breve'],futuro:1,view:'m-paineis'},
+  {k:'mercado',nome:'Inteligência de Mercado',d:'Indexadores de contratos e demanda por cultura para apoiar o planejamento.',ic:IC.mercado,tag:['t-proposto','Futuro'],futuro:1,view:'m-mercado'}
 ];
 function renderApps(){
+  renderFrentesHome();
   document.getElementById('apps').innerHTML = APPS.map(a=>`
    <div class="card app ${a.futuro?'futuro':''}" ${a.view?`data-ir="${a.view}"`:''}>
      <div class="ico">${a.ic}</div><h3>${a.nome}</h3><p>${a.d}</p>
@@ -561,7 +704,7 @@ const CONEX = [
 ];
 function renderMapa(){
   document.getElementById('macros').innerHTML = MACROS.map(m=>`
-    <div class="card macro" style="${m.piloto?'border:1.5px solid var(--ouro);background:var(--creme)':''}">
+    <div class="card macro" style="cursor:pointer;${m.piloto?'border:1.5px solid var(--ouro);background:var(--creme)':''}" data-ir="${FRENTES[m.n-1].itens[0].id}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="n">0${m.n}</span><span class="tag ${m.tag[0]}">${m.tag[1]}</span></div>
       <h3>${m.t}</h3><div class="resp">${m.r}</div><p style="font-size:12.5px;color:var(--muted)">${m.d}</p>
       <div class="sist">${m.s.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
@@ -602,10 +745,18 @@ function configLinks(){
 document.getElementById('busca').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return; const q=e.target.value.toLowerCase();
   if(/pdca|despesa|desvio|0226|0540|cc/.test(q)){ if(/0226|0540/.test(q)){document.getElementById('fCC').value=q.match(/0226|0540/)[0];} ir('pdca'); }
-  else if(/orç|orc|custo|capex|invest/.test(q)) ir('planorc');
+  else if(/capex|invest/.test(q)) ir('capex');
+  else if(/dre/.test(q)) ir('m-dre');
+  else if(/compra|requisi|fornecedor|pagamento/.test(q)) ir('m-solicitacoes');
+  else if(/estoque|invent|lote|expedi|tratamento|tsi/.test(q)) ir('m-alocacao');
+  else if(/regula|sei|mapa |renasem|gru|campo/.test(q)) ir('m-sei');
+  else if(/contrato|cooperad|parceir|elaw/.test(q)) ir('m-cooperados');
+  else if(/indicador|power bi|painel|automa/.test(q)) ir('m-paineis');
+  else if(/mercado|indexador/.test(q)) ir('m-mercado');
+  else if(/orç|orc|custo/.test(q)) ir('planorc');
   else if(/plan|cen|versã|versa|cultivar|volume|fazenda|indústr|industr|saca|bg/.test(q)) ir('plansem');
   else if(/tarefa|task|aç|ac/.test(q)) ir('tasks');
-  else if(/mapa|frente|compra|estoque|regula|contrato/.test(q)) ir('mapa');
+  else if(/mapa|frente/.test(q)) ir('mapa');
   else if(/govern|ti|fonte/.test(q)) ir('governanca');
   else toast('Nada encontrado para <b>'+e.target.value+'</b>');
   renderPDCA();
@@ -635,11 +786,16 @@ const REDE_NOS = [
   {id:'dre',app:'dre',r:25,st:'proposto',ic:'dre'},
   {id:'compras',app:'compras',r:24,st:'proposto',ic:'caixa'},
   {id:'estoques',app:'estoques',r:24,st:'proposto',ic:'caixa'},
+  {id:'regulacao',app:'regulacao',r:23,st:'proposto',ic:'reg'},
+  {id:'contratos',app:'contratos',r:24,st:'proposto',ic:'contrato'},
+  {id:'indicadores',app:'indicadores',r:24,st:'proposto',ic:'bi'},
   {id:'sap',label:'SAP',sub:'Ordens, requisições e investimentos',r:15,tipo:'fonte'},
   {id:'sac',label:'SAC',sub:'Extração do realizado para o PDCA',r:15,tipo:'fonte'},
   {id:'bi',label:'BI CAPEX',sub:'BI corporativo de investimentos',r:14,tipo:'fonte'},
   {id:'sf',label:'Salesforce',sub:'Pedidos de sementes',r:13,tipo:'fonte'},
-  {id:'pa',label:'Power Apps',sub:'Solicitações das fazendas',r:13,tipo:'fonte'}
+  {id:'pa',label:'Power Apps',sub:'Solicitações das fazendas',r:13,tipo:'fonte'},
+  {id:'sei',label:'SEI · MAPA',sub:'Peticionamentos e processos regulatórios',r:13,tipo:'fonte'},
+  {id:'elaw',label:'eLaw',sub:'Tratativas de contratos',r:13,tipo:'fonte'}
 ];
 // [origem, destino, informação entregue]
 const REDE_LIG = [
@@ -660,7 +816,14 @@ const REDE_LIG = [
   ['bi','capex','Visão corporativa de CAPEX'],
   ['sap','compras','Requisições e OCs'],
   ['pa','compras','Solicitações das fazendas'],
-  ['sf','estoques','Pedidos de clientes']
+  ['sf','estoques','Pedidos de clientes'],
+  ['contratos','plansem','Volumes pactuados com cooperados e parceiros'],
+  ['contratos','pdca','Pagamentos e vencimentos de contratos'],
+  ['regulacao','plansem','Campos inscritos e mapas de produção'],
+  ['pdca','indicadores','Indicadores de despesas validados'],
+  ['estoques','indicadores','Acurácia de estoque e expedição'],
+  ['sei','regulacao','Situação dos processos no MAPA'],
+  ['elaw','contratos','Tratativas e minutas']
 ];
 
 const REDE = (()=>{
@@ -685,7 +848,7 @@ const REDE = (()=>{
     const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); return im; };
   IC.semente='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><path d="M12 7.5V4"/><path d="M12 4c1.5-1.5 3.5-1.5 4.5-1"/><path d="M10 13c.5 1.8 1.5 3 3 3.5"/></svg>';
   IC.hub='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg>';
-  ['plan','semente','pdca','tasks','capex','ia','dre','caixa','hub'].forEach(k=>{imgs[k+'_e']=svgIco(k,'#01261E');imgs[k+'_c']=svgIco(k,'#FFFFFF');});
+  ['plan','semente','pdca','tasks','capex','ia','dre','caixa','hub','reg','contrato','bi','mercado'].forEach(k=>{imgs[k+'_e']=svgIco(k,'#01261E');imgs[k+'_c']=svgIco(k,'#FFFFFF');});
 
   // partículas de fundo
   const part = Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,v:Math.random()*.00025+.00008,a:Math.random()*.5+.1}));
@@ -872,6 +1035,7 @@ const REDE = (()=>{
 
 function renderTudo(){
   document.getElementById('kpis').innerHTML=kpiCards('');
-  renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks();
+  renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks(); renderCapex();
 }
+renderSidebar();
 iniciar();
