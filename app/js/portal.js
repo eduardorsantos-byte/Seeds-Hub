@@ -191,6 +191,13 @@ let state = {
   decididos:{}
 };
 
+/* ============ LOGO ============ */
+// Se o arquivo do logo não existir, mostra o espaço reservado.
+document.querySelectorAll('img[data-logo]').forEach(img=>{
+  const falha=()=>{ img.hidden=true; const r=document.getElementById(img.dataset.logo); if(r) r.hidden=false; };
+  if(img.complete && img.naturalWidth===0) falha(); else img.addEventListener('error',falha);
+});
+
 /* ============ FRENTES E MÓDULOS ============ */
 // Mapa completo do Seeds Hub. Módulos com "ativo" funcionam no piloto; os demais abrem uma prévia "em breve".
 const FRENTES = [
@@ -259,7 +266,7 @@ function renderFrentesHome(){
       <div class="topo"><span class="n">0${f.n}</span>${f.piloto?'<span class="tag t-validado">Piloto ativo</span>':'<span class="tag t-dev">Em breve</span>'}</div>
       <h3>${f.nome}</h3><div class="resp">${f.resp}</div>
       <ul>${f.itens.map(m=>`<li class="${m.ativo?'on':''}">${m.nome}</li>`).join('')}</ul>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:auto">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:auto;padding-top:4px">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
     </div>`;}).join('');
 }
 
@@ -421,7 +428,8 @@ function renderHeroCiclo(){
     ['Decisão sobre desvio registrada',decidiu],
     ['Ação acompanhada no Tasks',decidiu]
   ];
-  document.getElementById('heroCiclo').innerHTML = etapas.map((e,i)=>`<li><span class="pt ${e[1]?'ok':''}">${e[1]?'✓':i+1}</span>${e[0]}</li>`).join('');
+  const el=document.getElementById('heroCiclo'); if(!el) return;
+  el.innerHTML = etapas.map((e,i)=>`<li><span class="pt ${e[1]?'ok':''}">${e[1]?'✓':i+1}</span>${e[0]}</li>`).join('');
 }
 function renderAcoesHome(){
   const ab=state.tarefas.filter(x=>x.col!=='C');
@@ -1034,7 +1042,7 @@ const REDE = (()=>{
 })();
 
 function renderTudo(){
-  document.getElementById('kpis').innerHTML=kpiCards('');
+  const k=document.getElementById('kpis'); if(k) k.innerHTML=kpiCards('');
   renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks(); renderCapex();
 }
 renderSidebar();

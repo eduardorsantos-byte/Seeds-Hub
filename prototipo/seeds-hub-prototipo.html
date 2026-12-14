@@ -68,14 +68,14 @@ body.sb-recolhido .sb-recolher svg{transform:rotate(180deg)}
   body.sb-recolhido .sb-gtxt,body.sb-recolhido .sb-chev,body.sb-recolhido .sb-sec,body.sb-recolhido .sb-itens,body.sb-recolhido .sb-rot,body.sb-recolhido .em-breve{display:revert}
 }
 /* ---------- Frentes (início) ---------- */
-.frente{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.2s}
+.frente{display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:.2s;padding:14px 16px}
 .frente:hover{transform:translateY(-3px);border-color:var(--ouro)}
 .frente .topo{display:flex;justify-content:space-between;align-items:center}
-.frente .n{font-size:28px;font-weight:700;color:var(--ouro);line-height:1}
-.frente h3{font-size:15px;color:var(--verde-900)}
-.frente .resp{font-size:11.5px;color:var(--verde-700);font-weight:500}
-.frente ul{list-style:none;display:flex;flex-direction:column;gap:3px;margin-top:2px}
-.frente li{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.frente .n{font-size:20px;font-weight:700;color:var(--ouro);line-height:1}
+.frente h3{font-size:13.5px;color:var(--verde-900);line-height:1.3}
+.frente .resp{font-size:11px;color:var(--verde-700);font-weight:500}
+.frente ul{list-style:none;display:flex;flex-direction:column;gap:1px;margin-top:2px}
+.frente li{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .frente li::before{content:"";width:6px;height:6px;border-radius:50%;background:#C9D6CF}
 .frente li.on{color:var(--verde-900);font-weight:600}
 .frente li.on::before{background:var(--ok)}
@@ -157,13 +157,14 @@ main{max-width:1320px;margin:0 auto;padding:28px}
 .hero h1{font-size:46px;line-height:1.08;font-weight:700;max-width:640px;position:relative;z-index:1}
 .hero p.sub{font-size:19px;font-weight:300;margin:16px 0 26px;max-width:600px;position:relative;z-index:1}
 .hero .acoes{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
-.hero-ciclo{position:absolute;right:48px;top:48px;z-index:1;background:rgba(1,38,30,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:18px 20px;width:300px}
-.hero-ciclo h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ouro);margin-bottom:10px}
-.hero-ciclo li{list-style:none;display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.15)}
-.hero-ciclo li:last-child{border:0}
-.hero-ciclo .pt{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.12)}
-.hero-ciclo .pt.ok{background:var(--ouro);color:var(--verde-900)}
-@media(max-width:1100px){.hero-ciclo{position:relative;right:auto;top:auto;margin-top:28px;width:auto}.hero h1{font-size:34px}.hero{padding:36px}}
+.hero-logo{position:absolute;right:56px;top:50%;transform:translateY(-50%);z-index:1;width:min(38%,440px);display:grid;place-items:center}
+.hero-logo img{width:100%;height:auto;max-height:220px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,.25))}
+.hero-logo .logo-reserva{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center}
+.hero-logo .logo-reserva span{width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.hero-logo .logo-reserva b{font-size:30px;letter-spacing:.5px}
+.hero-logo .logo-reserva small{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;opacity:.75}
+[hidden]{display:none!important}
+@media(max-width:1100px){.hero-logo{position:relative;right:auto;top:auto;transform:none;width:min(100%,320px);margin:28px auto 0}.hero h1{font-size:34px}.hero{padding:36px}}
 
 /* ---------- KPIs ---------- */
 .kpi .rot{font-size:12px;color:var(--muted);font-weight:500}
@@ -389,17 +390,15 @@ footer .in{max-width:1320px;margin:0 auto;padding:26px 28px;display:flex;justify
       <button class="btn btn-ouro" onclick="ir('pdca')">Analisar o fechamento</button>
       <button class="btn btn-claro" onclick="document.getElementById('ciclo').scrollIntoView({behavior:'smooth'})">Ver o ciclo do piloto</button>
     </div>
-    <div class="hero-ciclo">
-      <h4>Ciclo de gestão · Nov/26</h4>
-      <ul id="heroCiclo"></ul>
+    <div class="hero-logo">
+      <!-- Logo oficial: salve o arquivo da marca (versão para fundo escuro) em img/logo-slc-sementes.svg -->
+      <img src="img/logo-slc-sementes.svg" alt="SLC Sementes" data-logo="logoReserva">
+      <div class="logo-reserva" id="logoReserva" hidden>
+        <span><svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg></span>
+        <b>Seeds Hub</b><small>Espaço reservado para o logo</small>
+      </div>
     </div>
   </div>
-
-  <div class="sec-titulo">
-    <div><span class="eyebrow">Piloto Custos e Despesas</span><h2>Visão do fechamento</h2></div>
-    <p>Safra 26/27 · referência mensal · CCs candidatos 0226 e 0540. <b>Dados fictícios para demonstração.</b></p>
-  </div>
-  <div class="grid g4" id="kpis"></div>
 
   <div class="sec-titulo">
     <div><span class="eyebrow">Administração de Produção de Sementes</span><h2>Frentes da área</h2></div>
@@ -710,6 +709,13 @@ let state = {
   decididos:{}
 };
 
+/* ============ LOGO ============ */
+// Se o arquivo do logo não existir, mostra o espaço reservado.
+document.querySelectorAll('img[data-logo]').forEach(img=>{
+  const falha=()=>{ img.hidden=true; const r=document.getElementById(img.dataset.logo); if(r) r.hidden=false; };
+  if(img.complete && img.naturalWidth===0) falha(); else img.addEventListener('error',falha);
+});
+
 /* ============ FRENTES E MÓDULOS ============ */
 // Mapa completo do Seeds Hub. Módulos com "ativo" funcionam no piloto; os demais abrem uma prévia "em breve".
 const FRENTES = [
@@ -778,7 +784,7 @@ function renderFrentesHome(){
       <div class="topo"><span class="n">0${f.n}</span>${f.piloto?'<span class="tag t-validado">Piloto ativo</span>':'<span class="tag t-dev">Em breve</span>'}</div>
       <h3>${f.nome}</h3><div class="resp">${f.resp}</div>
       <ul>${f.itens.map(m=>`<li class="${m.ativo?'on':''}">${m.nome}</li>`).join('')}</ul>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:auto">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:auto;padding-top:4px">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
     </div>`;}).join('');
 }
 
@@ -937,7 +943,8 @@ function renderHeroCiclo(){
     ['Decisão sobre desvio registrada',decidiu],
     ['Ação acompanhada no Tasks',decidiu]
   ];
-  document.getElementById('heroCiclo').innerHTML = etapas.map((e,i)=>`<li><span class="pt ${e[1]?'ok':''}">${e[1]?'✓':i+1}</span>${e[0]}</li>`).join('');
+  const el=document.getElementById('heroCiclo'); if(!el) return;
+  el.innerHTML = etapas.map((e,i)=>`<li><span class="pt ${e[1]?'ok':''}">${e[1]?'✓':i+1}</span>${e[0]}</li>`).join('');
 }
 function renderAcoesHome(){
   const ab=state.tarefas.filter(x=>x.col!=='C');
@@ -1542,7 +1549,7 @@ const REDE = (()=>{
 })();
 
 function renderTudo(){
-  document.getElementById('kpis').innerHTML=kpiCards('');
+  const k=document.getElementById('kpis'); if(k) k.innerHTML=kpiCards('');
   renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks(); renderCapex();
 }
 renderSidebar();
