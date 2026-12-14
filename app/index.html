@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seeds Hub · Home for Unified Business Information</title>
+<link rel="stylesheet" href="/app/css/portal.css">
+</head>
+<body>
+
+<!-- ================= TOPO ================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" data-ir="inicio">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg>
+      </div>
+      <div class="brand-txt"><b>Seeds Hub</b><span>Home for Unified Business Information</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a data-v="inicio">Início</a>
+      <div class="nav-grupo"><a data-v="plansem" data-g="plan">Planejamento ▾</a><div class="sub"><div class="sub-in"><a data-v="plansem">Planejamento de Sementes<small>Produção · volume por cultivar, fazenda e indústria</small></a><a data-v="planorc">Planejamento Orçamentário<small>Custos · orçamento da safra e premissas</small></a></div></div></div>
+      <a data-v="pdca">PDCA</a>
+      <a data-v="tasks">Tasks</a>
+      <a data-v="mapa">Mapa da área</a>
+      <a data-v="governanca">Governança</a>
+    </nav>
+    <div class="top-dir">
+      <span class="selo-proto" id="seloAmbiente"></span>
+      <div class="busca">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input placeholder="Buscar app, CC, tarefa…" id="busca">
+      </div>
+      <div class="user" id="userBox">
+        <button class="avatar" id="avatarBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu" title="Conta"></button>
+        <div class="user-txt"><b id="uNome"></b><br><span id="uPerfil" style="opacity:.7"></span></div>
+        <div class="user-menu" id="userMenu" hidden>
+          <div class="um-cab"><b id="umNome"></b><span id="umEmail"></span><span id="umEscopo"></span></div>
+          <a href="/admin" id="lnkAdmin" hidden>Administração de usuários</a>
+          <button type="button" data-acao="sair">Sair</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= INÍCIO ================= -->
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <span class="eyebrow">Administração de Produção de Sementes</span>
+    <h1 style="margin-top:12px">Informação validada, no formato certo, a tempo da decisão.</h1>
+    <p class="sub">Um acesso único aos apps da área, conectando planejamento, orçamento, despesas, investimentos e ações.</p>
+    <div class="acoes">
+      <button class="btn btn-ouro" data-ir="pdca">Analisar o fechamento</button>
+      <button class="btn btn-claro" data-acao="rolar" data-alvo="ciclo">Ver o ciclo do piloto</button>
+    </div>
+    <div class="hero-ciclo">
+      <h4>Ciclo de gestão · Nov/26</h4>
+      <ul id="heroCiclo"></ul>
+    </div>
+  </div>
+
+  <div class="sec-titulo">
+    <div><span class="eyebrow">Piloto Custos e Despesas</span><h2>Visão do fechamento</h2></div>
+    <p>Safra 26/27 · referência mensal · CCs candidatos 0226 e 0540. <b>Dados fictícios para demonstração.</b></p>
+  </div>
+  <div class="grid g4" id="kpis"></div>
+
+  <div class="sec-titulo">
+    <div><span class="eyebrow">Apps conectados</span><h2>Seus apps</h2></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna" role="tablist">
+        <button id="mRede" class="on" data-acao="modo" data-m="rede">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6 7l4 3M18 7l-4 3M7 18l3-4M17 18l-3-4"/></svg>Rede</button>
+        <button id="mCards" data-acao="modo" data-m="cards">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Cards</button>
+      </div>
+      <div class="legenda" id="legCards" style="display:none">
+        <span class="tag t-existe">Existe hoje</span><span class="tag t-dev">Em desenvolvimento</span>
+        <span class="tag t-proposto">Proposto</span><span class="tag t-depende">Depende de TI</span>
+      </div>
+    </div>
+  </div>
+  <div class="rede-wrap" id="redeWrap">
+    <canvas id="rede"></canvas>
+    <div class="rede-hint"><b>Rede de informação do Hub</b><br>Passe o mouse para ver as conexões · arraste as bolhas · clique para abrir</div>
+    <div class="rede-stats" id="redeStats"></div>
+    <div class="rede-leg">
+      <span><i style="background:#4FB37A"></i>Existe hoje</span>
+      <span><i style="background:#E9F2EC"></i>Em desenvolvimento</span>
+      <span><i style="background:transparent;border:1.5px dashed #BB8940"></i>Proposto</span>
+      <span><i style="background:#7E9189;width:7px;height:7px"></i>Sistema de registro</span>
+      <span><i style="background:transparent;border:1.3px dashed rgba(233,242,236,.6);width:18px;border-radius:8px"></i>Módulos no mesmo app hoje</span>
+      <span><i class="pulso"></i>Informação em trânsito</span>
+    </div>
+    <div class="rede-tip" id="redeTip"></div>
+  </div>
+  <div class="grid g4" id="apps" style="display:none"></div>
+
+  <div class="sec-titulo" id="ciclo">
+    <div><span class="eyebrow">Como a informação circula</span><h2>O ciclo do piloto</h2></div>
+    <p>Dois momentos de um mesmo ciclo: planejar e, depois, acompanhar e agir. Cada passo tem dono, versão e registro.</p>
+  </div>
+  <div class="card"><div class="fluxo" id="fluxo"></div></div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:16px;color:var(--verde-900)">Ações em aberto</h3><button class="btn btn-linha btn-sm" data-ir="tasks">Abrir Tasks</button></div>
+      <div id="acoesHome" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:16px;color:var(--verde-900)">Rastreabilidade</h3><span class="chip">Registro de eventos do Hub</span></div>
+      <ul class="log" id="logHome" style="margin-top:6px"></ul>
+    </div>
+  </div>
+
+  <div class="faixa" style="margin-top:22px">
+    <p>Cada frente responde pelas suas regras. <b>O Hub faz a versão validada chegar à próxima frente</b>, e conecta indicador, decisão, ação, responsável, prazo e status.</p>
+    <button class="btn btn-claro" data-ir="governanca">Ver governança dos dados</button>
+  </div>
+</section>
+
+<!-- ================= PLANEJAMENTO DE SEMENTES ================= -->
+<section class="view" id="v-plansem">
+  <div class="subtabs"><button data-go="plansem">Planejamento de Sementes <small>Produção</small></button><button data-go="planorc">Planejamento Orçamentário <small>Custos</small></button><span class="chip">Mesmo app hoje</span></div>
+  <div class="cab-mod">
+    <div><span class="eyebrow">Planejar · Produção</span><h1>Planejamento de Sementes</h1>
+      <p>Cenários de produção da safra: área, produtividade e volume por cultivar, fazenda e indústria. Cada revisão gera uma nova versão.</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna escuro un-toggle"><button data-un="sc">Sacas <small>200 mil sementes</small></button><button data-un="bg">BG <small>big bag · 25 sacas</small></button></div>
+      <a class="btn btn-claro btn-sm" id="lnkPlanSem" target="_blank" rel="noopener">Abrir app ↗</a>
+    </div>
+  </div>
+  <div class="filtros" style="margin-top:16px">
+    <select><option>Safra 26/27 · soja</option></select>
+    <select id="selVerSem"></select>
+    <span class="legenda" id="cmpSem"></span>
+  </div>
+  <div class="grid g4" style="margin-top:14px" id="kpisSem"></div>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;margin-top:16px;align-items:start">
+    <div class="card"><div class="card-cab"><h3>Volume por cultivar</h3><div class="leg2" id="legCult"></div></div><div id="gCult"></div></div>
+    <div class="card"><div class="card-cab"><h3>Versões de cenário</h3></div><div id="versoesSem"></div>
+      <button class="btn btn-verde" style="width:100%;justify-content:center;margin-top:6px" id="btnPublicar"></button>
+      <p class="aviso">O Planejamento de Sementes disponibiliza a versão. O Orçamento decide se incorpora.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Volume por fazenda</h3></div><div id="gFaz"></div></div>
+    <div class="card"><div class="card-cab"><h3>Volume por indústria</h3><span class="chip">UBS próprias e parceiros</span></div><div id="gInd"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-cab"><h3>Detalhe da versão</h3><span class="aviso" style="margin:0" id="detNota"></span></div>
+    <table class="tabela"><thead><tr><th>Cultivar</th><th>Fazenda</th><th>Indústria</th><th class="r">Área (ha)</th><th class="r" id="thProd"></th><th class="r" id="thVol"></th><th class="r">Δ vs. Orçamento</th></tr></thead><tbody id="tSem"></tbody></table>
+    <p class="aviso">Dados fictícios. Conversão: 1 BG (big bag) = 25 sacas de 200 mil sementes = 5 milhões de sementes. Unidade válida para soja; outras culturas a validar.</p>
+  </div>
+</section>
+
+<!-- ================= PLANEJAMENTO ORÇAMENTÁRIO ================= -->
+<section class="view" id="v-planorc">
+  <div class="subtabs"><button data-go="plansem">Planejamento de Sementes <small>Produção</small></button><button data-go="planorc">Planejamento Orçamentário <small>Custos</small></button><span class="chip">Mesmo app hoje</span></div>
+  <div class="cab-mod">
+    <div><span class="eyebrow">Planejar · Custos</span><h1>Planejamento Orçamentário</h1>
+      <p>O orçamento da safra a partir da versão de produção incorporada: custos variáveis pelo volume, custos fixos e distribuição mensal.</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna escuro un-toggle"><button data-un="sc">Sacas</button><button data-un="bg">BG</button></div>
+      <a class="btn btn-ouro btn-sm" id="lnkPlanOrc" target="_blank" rel="noopener">Abrir app de Orçamento Operacional ↗</a>
+    </div>
+  </div>
+  <div class="filtros" style="margin-top:16px">
+    <select><option>Safra 26/27</option></select>
+    <select id="selVerOrc"></select>
+    <span class="legenda" id="cmpOrc"></span>
+  </div>
+  <div class="grid g4" style="margin-top:14px" id="kpisOrc"></div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Orçamento por linha de custo</h3><span class="chip">R$ mil · safra</span></div>
+      <table class="tabela"><thead><tr><th>Linha</th><th>Tipo</th><th class="r" id="thPrem"></th><th class="r" id="thOrcA"></th><th class="r" id="thOrcB"></th><th class="r">Variação</th></tr></thead><tbody id="tOrc"></tbody></table>
+    </div>
+    <div class="card"><div class="card-cab"><h3>Impacto da revisão</h3></div><div id="impacto"></div>
+      <button class="btn btn-verde" style="margin-top:14px;width:100%;justify-content:center" id="btnIncorporar">Incorporar versão ao Orçamento</button>
+      <p class="aviso">Ação registrada no log com versão, responsável e data.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Distribuição mensal do orçamento</h3><span class="chip" id="chipMes"></span></div><div id="gMes"></div></div>
+    <div class="card"><div class="card-cab"><h3>Memorial de cálculo</h3><span class="tag t-validado">Governança</span></div>
+      <ol class="memorial" id="memorial"></ol></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900)">CAPEX · cronograma de desembolsos</h3>
+    <p class="aviso" style="margin:2px 0 10px">Fonte de referência: BI corporativo de CAPEX e ordens de investimento no SAP. Indicador próprio, separado das despesas.</p>
+    <table class="tabela"><thead><tr><th>Investimento</th><th>Ordem</th><th>Mês previsto</th><th class="r">Previsto (R$ mil)</th><th class="r">Desembolsado (R$ mil)</th><th>Status</th></tr></thead><tbody id="capex"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= PDCA ================= -->
+<section class="view" id="v-pdca">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Acompanhar e agir</span><h1>PDCA · Despesas do fechamento</h1>
+      <p>Realizado contra a referência orçamentária e projeção de fechamento. Clique em uma linha para analisar o desvio e registrar uma decisão.</p></div>
+    <div class="filtros">
+      <select><option>Safra 26/27</option></select>
+      <select><option>Fechamento · Nov/26</option></select>
+      <select id="fCC"><option value="">Todos os CCs</option><option>0226</option><option>0540</option></select>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:18px" id="kpisPdca"></div>
+  <div class="card" style="margin-top:16px;padding:8px 8px 14px">
+    <table class="tabela"><thead><tr><th>Conta</th><th class="r">Orçado acum.</th><th class="r">Realizado acum.</th><th class="r">Desvio</th><th class="r">Desvio %</th><th class="r">Projeção fech.</th><th class="r">Orçado ano</th><th>Ação</th></tr></thead><tbody id="tPdca"></tbody></table>
+    <p class="aviso" style="padding:0 12px">Valores em R$ mil, fictícios. Abastecimento a definir com a TI: arquivo controlado, integração com o SAC ou visão tratada no Data Lake.</p>
+  </div>
+</section>
+
+<!-- ================= TASKS ================= -->
+<section class="view" id="v-tasks">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Tasks of Seeds Production</span><h1>Ações da área</h1>
+      <p>Decisões registradas no Hub viram tarefas com responsável e prazo. O status volta ao portal e ao indicador de origem.</p></div>
+    <div style="display:flex;gap:10px"><a class="btn btn-claro" id="lnkTasks" target="_blank" rel="noopener">Abrir app Tasks ↗</a></div>
+  </div>
+  <div class="kanban" style="margin-top:18px">
+    <div class="coluna"><h4>A fazer <span id="cA"></span></h4><div id="kA"></div></div>
+    <div class="coluna"><h4>Em andamento <span id="cB"></span></h4><div id="kB"></div></div>
+    <div class="coluna"><h4>Concluído <span id="cC"></span></h4><div id="kC"></div></div>
+  </div>
+</section>
+
+<!-- ================= MAPA ================= -->
+<section class="view" id="v-mapa">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Diagnóstico · em validação</span><h1>Mapa preliminar da área</h1>
+      <p>Seis macroprocessos para orientar as conversas com as frentes e identificar fluxos reais de informação. O piloto começa em Orçamento, Custos e Investimentos.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px" id="macros"></div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900);margin-bottom:6px">Conexões entre frentes · a validar</h3>
+    <table class="tabela"><thead><tr><th>Fonte</th><th>Responsável</th><th>Informação entregue</th><th>Destino</th><th>Decisão apoiada</th><th>Situação</th></tr></thead><tbody id="conexoes"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= GOVERNANÇA ================= -->
+<section class="view" id="v-governanca">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Arquitetura e governança</span><h1>Onde cada informação nasce</h1>
+      <p>Para cada dado: onde nasce, quem altera, quem valida e qual versão fica disponível às demais frentes. Os sistemas corporativos seguem como referência dos seus registros.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <table class="tabela"><thead><tr><th>Informação</th><th>Onde nasce</th><th>Quem altera</th><th>Quem valida</th><th>Versão disponível</th><th>Situação</th></tr></thead><tbody id="gov"></tbody></table>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><span class="eyebrow">Camada semântica</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Termos comuns</h3><p style="font-size:12.5px;color:var(--muted)">Define termos de negócio, fontes, versões e responsáveis. "Orçado" no PDCA é sempre a versão que o Orçamento incorporou.</p></div>
+    <div class="card"><span class="eyebrow">Harness do agente</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Limites e aprovação</h3><p style="font-size:12.5px;color:var(--muted)">O agente só lê fontes autorizadas e não cria tarefas sozinho. A pessoa responsável valida a interpretação e confirma a ação.</p></div>
+    <div class="card"><span class="eyebrow">Observabilidade</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Tudo registrado</h3><p style="font-size:12.5px;color:var(--muted)">Consultas, fontes, resultados e correções ficam no log, para medir tempo de revisão, qualidade factual e custo por análise validada.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900)">Decisões pendentes com a TI</h3>
+    <div class="grid g3" style="margin-top:10px" id="pendTI"></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="in">
+  <div><b style="color:#fff">Seeds Hub</b> · Administração de Produção de Sementes · SLC Sementes<br>Protótipo para o programa Ideias&amp;Resultados. Dados fictícios.</div>
+  <div>Ponto focal: Eduardo Reis · Custos e Despesas</div>
+</div></footer>
+
+<!-- ================= PAINEL DESVIO ================= -->
+<div class="veu" id="veu" data-acao="fechar-painel"></div>
+<aside class="painel" id="painel">
+  <div class="painel-topo"><button class="fechar" data-acao="fechar-painel">×</button>
+    <span class="eyebrow" id="pCC"></span><h3 id="pTit"></h3></div>
+  <div class="painel-corpo" id="pCorpo"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="/app/js/portal.js"></script>
+</body>
+</html>
