@@ -3,7 +3,7 @@
 const express = require('express');
 const { z } = require('zod');
 const { pode, noEscopo, MODULOS } = require('../auth/permissoes');
-const { PDCA } = require('../dados/demo');
+const { PDCA, PDCA_META } = require('../dados/demo');
 
 const esquemaEvento = z.object({
   modulo: z.enum(Object.keys(MODULOS).filter(m => m !== 'admin')),
@@ -19,7 +19,7 @@ function criarRotasApi(ctx) {
 
   // Linhas do PDCA filtradas pelo escopo de centros de custo do usuário.
   r.get('/pdca', mw.exigir('pdca', 'consultar'), (req, res) => {
-    res.json({ linhas: PDCA.filter(l => noEscopo(req.usuario, l.cc)), dadosFicticios: true });
+    res.json({ ...PDCA_META, linhas: PDCA.filter(l => noEscopo(req.usuario, l.cc)), dadosFicticios: true });
   });
 
   // Registro de consultas e operações do portal (observabilidade e trilha de decisões).

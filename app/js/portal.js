@@ -98,9 +98,7 @@ document.addEventListener('click', e => {
   else if (a === 'modo') modoApps(el.dataset.m);
   else if (a === 'fechar-painel') fecharPainel();
   else if (a === 'versao-sem') { state.versaoSem = el.dataset.v; renderPlanSem(); }
-  else if (a === 'registrar-decisao') registrarDecisao(Number(el.dataset.id));
   else if (a === 'mover') mover(Number(el.dataset.id), Number(el.dataset.dir));
-  else if (a === 'abrir-desvio') abrirDesvio(Number(el.dataset.id));
   else if (a === 'sair') sair();
   else if (a === 'abrir-menu') abrirMenu();
   else if (a === 'fechar-menu') fecharMenu();
@@ -111,12 +109,14 @@ async function iniciar() {
   try {
     SESSAO = await api('/auth/eu');
     aplicarPerfil();
-    if (podeVer('pdca')) PDCA = (await api('/api/pdca')).linhas;
+    if (podeVer('pdca')) {
+      const d = await api('/api/pdca');
+      PDCA.length = 0; PDCA.push(...d.linhas); PDCA_MESES = d.meses; PDCA_FECHADOS = d.fechados;
+    }
   } catch (e) {
     if (e.codigo !== 'sessao') document.body.insertAdjacentHTML('afterbegin', `<div style="background:#F7E6E3;color:#7A2A1F;padding:12px 20px;text-align:center">${esc(e.message)}</div>`);
     if (!SESSAO) return;
   }
-  document.getElementById('fCC').addEventListener('change', renderPDCA);
   renderApps(); renderFluxo(); renderMapa(); renderGov(); configLinks(); renderTudo(); mostrar();
   vigiarSessao();
 }
@@ -135,7 +135,10 @@ const APPS_URL = {
 const fmt = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct = v => (v>0?'+':'')+fmt(v)+'%';
 
+// Dados FICTÍCIOS (scripts/gerar-pdca-demo.js). Valores em R$; real = meses fechados.
 let PDCA = []; // carregado de /api/pdca, filtrado pelo escopo do usuário
+let PDCA_MESES = ["Set/26", "Out/26", "Nov/26", "Dez/26", "Jan/27", "Fev/27", "Mar/27", "Abr/27", "Mai/27", "Jun/27", "Jul/27", "Ago/27"];
+let PDCA_FECHADOS = 3;
 const CAPEX = [
   {id:'c1',nome:'Reforma do secador · UBS 1',ordem:'OI-410023',mes:'Out/26',prev:350.00,desemb:120.00,status:'Atrasado · entrega prevista Jan/27'},
   {id:'c2',nome:'Nova linha de tratamento (TSI)',ordem:'OI-410031',mes:'Dez/26',prev:480.00,desemb:0.00,status:'No prazo'},
@@ -363,35 +366,12 @@ const IC = {
 };
 
 /* ============ RENDER: INÍCIO ============ */
-function totais(cc){
-  const r = PDCA.filter(x=>!cc||x.cc===cc);
-  const o=r.reduce((a,x)=>a+x.orc,0), re=r.reduce((a,x)=>a+x.real,0), p=r.reduce((a,x)=>a+x.proj,0), an=r.reduce((a,x)=>a+x.ano,0);
-  return {o,re,p,an,d:re-o,dp:o?(re-o)/o*100:0};
-}
-function kpiCards(cc){
-  const t=totais(cc);
-  const cp=CAPEX.reduce((a,x)=>a+x.prev,0), cd=CAPEX.reduce((a,x)=>a+x.desemb,0);
-  const abertas=state.tarefas.filter(x=>x.col!=='C').length;
-  return `
-  <div class="card kpi"><div class="rot">Despesas realizadas · acumulado</div><div class="val num">R$ ${fmt(t.re)} mil</div>
-    <div class="det">Orçado R$ ${fmt(t.o)} mil · <span class="${t.d>0?'delta-up':'delta-down'}">${pct(t.dp)}</span></div>
-    <div class="barra"><i style="width:${t.o?Math.min(100,t.re/t.o*100):0}%;background:${t.d>0?'var(--risco)':'var(--ok)'}"></i></div></div>
-  <div class="card kpi"><div class="rot">Projeção de fechamento · ano</div><div class="val num">R$ ${fmt(t.p)} mil</div>
-    <div class="det">Orçado ano R$ ${fmt(t.an)} mil · <span class="${t.p>t.an?'delta-up':'delta-down'}">${pct(t.an?(t.p-t.an)/t.an*100:0)}</span></div>
-    <div class="barra"><i style="width:${t.an?Math.min(100,t.p/t.an*100):0}%;background:var(--ouro)"></i></div></div>
-  <div class="card kpi"><div class="rot">CAPEX · desembolso vs. cronograma</div><div class="val num">R$ ${fmt(cd)} mil</div>
-    <div class="det">Previsto R$ ${fmt(cp)} mil · ${fmt(cd/cp*100)}% executado</div>
-    <div class="barra"><i style="width:${cd/cp*100}%;background:var(--verde-700)"></i></div></div>
-  <div class="card kpi"><div class="rot">Ações em aberto</div><div class="val num">${abertas}</div>
-    <div class="det">${state.tarefas.filter(x=>x.col==='C').length} concluídas no ciclo</div>
-    <div class="barra"><i style="width:${abertas/state.tarefas.length*100}%;background:var(--info)"></i></div></div>`;
-}
 const APPS = [
   {k:'planejamento',nome:'Planejamento de Sementes e Orçamentário',d:'Um app com dois módulos: cenários de produção e versões orçamentárias, com premissas registradas.',ic:IC.plan,tag:['t-dev','Em desenvolvimento'],ia:'ChatGPT',view:'plansem'},
   {k:'pdca',nome:'PDCA de Despesas',d:'Orçado × realizado, desvios e projeção de fechamento por CC.',ic:IC.pdca,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'pdca'},
   {k:'tasks',nome:'Tasks of Seeds Production',d:'Ações com responsável, prazo e status ligados à decisão de origem.',ic:IC.tasks,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'tasks'},
   {k:'capex',nome:'CAPEX',d:'Investimentos e cronograma de desembolsos. Referência: BI corporativo e SAP.',ic:IC.capex,tag:['t-existe','BI existe hoje'],view:'capex'},
-  {k:'agente',nome:'Agente de desvios',d:'Reúne evidências e sugere hipóteses a verificar. A pessoa valida.',ic:IC.ia,tag:['t-proposto','Proposto'],view:'pdca'},
+  {k:'agente',nome:'Agente de desvios',d:'Reúne evidências e sugere hipóteses a verificar. A pessoa valida.',ic:IC.ia,tag:['t-proposto','Proposto'],view:'m-agente'},
   {k:'dre',nome:'DRE gerencial',d:'Projeção validada no PDCA subsidiando a linha de despesas, com versão e origem.',ic:IC.dre,tag:['t-proposto','Expansão'],futuro:1,view:'m-dre'},
   {k:'compras',nome:'Compras e Pagamentos',d:'Situação ponta a ponta da solicitação da fazenda ao pagamento.',ic:IC.caixa,tag:['t-dev','Em breve'],futuro:1,view:'m-solicitacoes'},
   {k:'estoques',nome:'Estoques e Expedição',d:'Inventário de TSI, alocação de lotes e programação de tratamento.',ic:IC.caixa,tag:['t-dev','Em breve'],futuro:1,view:'m-alocacao'},
@@ -585,84 +565,147 @@ function renderPlanOrc(){
 }
 
 /* ============ RENDER: PDCA ============ */
-function renderPDCA(){
-  const fcc=document.getElementById('fCC');
-  [...fcc.options].forEach(o=>{ if(o.value) o.hidden=!PDCA.some(x=>x.cc===o.value); });
-  const cc=fcc.value;
-  document.getElementById('kpisPdca').innerHTML = kpiCards(cc);
-  let html='';
-  if(!PDCA.length) html='<tr><td colspan="8"><div class="vazio">Nenhum centro de custo no seu escopo de acesso.</div></td></tr>';
-  ['0226','0540'].filter(c=>(!cc||c===cc)&&PDCA.some(x=>x.cc===c)).forEach(c=>{
-    html+=`<tr class="grupo"><td colspan="8">Centro de custo ${c} · candidato ao piloto</td></tr>`;
-    PDCA.filter(x=>x.cc===c).forEach(x=>{
-      const d=x.real-x.orc, dp=d/x.orc*100, dec=state.decididos[x.id];
-      html+=`<tr class="clic" data-acao="abrir-desvio" data-id="${x.id}">
-        <td>${x.conta}</td><td class="r num">${fmt(x.orc)}</td><td class="r num">${fmt(x.real)}</td>
-        <td class="r num ${d>0?'delta-up':'delta-down'}">${d>0?'+':''}${fmt(d)}</td>
-        <td class="r num ${d>0?'delta-up':'delta-down'}">${pct(dp)}</td>
-        <td class="r num">${fmt(x.proj)}</td><td class="r num">${fmt(x.ano)}</td>
-        <td>${dec?`<span class="tag t-validado">${dec}</span>`:(dp>10?'<span class="tag t-depende">Analisar</span>':'<span class="chip">—</span>')}</td></tr>`;
-    });
+const fmtR = v => (v<0 ? '-'+fmtR(-v) : v>=1e6 ? 'R$ '+fmt(v/1e6)+' mi' : 'R$ '+fmt(v/1e3)+' mil');
+const fmtEixo = v => (v>=1e6 ? fmt(v/1e6).replace(',00','')+' mi' : v>=1e3 ? Math.round(v/1e3)+' mil' : '0');
+const somaArr = a => a.reduce((x,y)=>x+y,0);
+const pdcaSel = { cc:'', meses:new Set() };
+// Projeção = realizado dos meses fechados + orçado dos meses a realizar × ritmo da conta (realizado ÷ orçado acumulado).
+function seriePdca(linhas){
+  const n=PDCA_MESES.length, F=PDCA_FECHADOS, orc=Array(n).fill(0), real=Array(F).fill(0), proj=Array(n).fill(0);
+  linhas.forEach(l=>{
+    const oAc=somaArr(l.orc.slice(0,F)), rAc=somaArr(l.real), ritmo=oAc?rAc/oAc:1;
+    l.orc.forEach((v,i)=>{ orc[i]+=v; proj[i]+= i<F ? (l.real[i]||0) : v*ritmo; });
+    l.real.forEach((v,i)=>{ real[i]+=v; });
   });
-  document.getElementById('tPdca').innerHTML=html;
+  return {orc,real,proj};
 }
-function abrirDesvio(id){
-  const x=PDCA.find(r=>r.id===id), d=x.real-x.orc, dp=d/x.orc*100;
-  const cap = x.capex?CAPEX.find(c=>c.id===x.capex):null;
-  const relac = state.tarefas.filter(t=>t.origem.includes(x.cc));
-  document.getElementById('pCC').textContent=`CC ${x.cc} · Fechamento Nov/26`;
-  document.getElementById('pTit').textContent=x.conta;
-  document.getElementById('pCorpo').innerHTML=`
-    <div class="mini">
-      <div><span>Orçado acum.</span><b class="num">${fmt(x.orc)}</b></div>
-      <div><span>Realizado acum.</span><b class="num">${fmt(x.real)}</b></div>
-      <div><span>Desvio</span><b class="num ${d>0?'delta-up':'delta-down'}">${pct(dp)}</b></div>
-    </div>
-    <p class="aviso">R$ mil. Referência: Orçamento ${state.versaoOrc}. Realizado: extração SAC de 02/12. Projeção de fechamento: R$ ${fmt(x.proj)} mil contra R$ ${fmt(x.ano)} mil orçados no ano.</p>
+const linhasPdca = () => PDCA.filter(l=>!pdcaSel.cc || l.cc===pdcaSel.cc);
+const deltaHtml = (x,ref,txt) => { const d=ref?(x-ref)/ref*100:0; return `<small class="${d>0.005?'delta-up':d<-0.005?'delta-down':''}">${d>0?'+':''}${fmt(d)}% ${txt}</small>`; };
 
-    <h4>Investimentos relacionados</h4>
-    ${cap?`<div class="versao"><div class="v" style="min-width:auto">${IC.capex}</div><div><b style="font-size:13px">${cap.nome}</b><div style="font-size:11.5px;color:var(--muted)">${cap.ordem} · previsto ${cap.mes} · desembolsado R$ ${fmt(cap.desemb)} de R$ ${fmt(cap.prev)} mil</div><span class="tag t-depende" style="margin-top:6px">${cap.status}</span></div></div>`:'<div class="vazio">Nenhum investimento vinculado a esta conta.</div>'}
-
-    <h4>Análise preliminar do agente</h4>
-    <div class="agente">
-      <div class="cab"><b>Hipótese a verificar</b><span class="tag t-proposto">Requer validação</span></div>
-      ${cap?`A despesa de manutenção ficou <b>${pct(dp)}</b> acima do orçado no mesmo período em que a reforma do secador atrasou. O equipamento antigo pode ter exigido mais manutenção corretiva. <b>Isto é uma coincidência temporal, não uma causa confirmada.</b>`
-      :`O desvio de <b>${pct(dp)}</b> não tem investimento relacionado no cronograma. Sugestão: verificar lançamentos fora do padrão e rateios na extração do SAC.`}
-      <ul><li>Registros consultados: PDCA ${x.cc} Nov/26, Orçamento ${state.versaoOrc}${cap?', CAPEX '+cap.ordem:''}, Tasks</li>
-      <li>Valores calculados pelos apps; o agente não altera números.</li></ul>
-    </div>
-
-    <h4>Ações já ligadas a este CC</h4>
-    ${relac.length?relac.map(t=>`<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid #EEF3F0"><b>${esc(t.tit)}</b> · ${esc(t.resp)} · ${t.col==='C'?'concluída':'em aberto'}</div>`).join(''):'<div class="vazio">Nenhuma ação vinculada.</div>'}
-
-    ${!podeEditar('pdca')?'<h4>Registrar decisão</h4><div class="vazio">Seu perfil pode consultar o PDCA, mas não registrar decisões.</div>':`<h4>Registrar decisão</h4>
-    <div class="campo"><label>Decisão</label>
-      <select id="dDec"><option>Investigar causa</option><option>Ajustar projeção de fechamento</option><option>Aceitar desvio com justificativa</option><option>Reprogramar despesa</option></select></div>
-    <div class="campo"><label>Ação</label><input id="dAcao" value="${cap?'Levantar ordens de manutenção corretiva do secador · UBS 1':'Verificar lançamentos e rateios da conta'}"></div>
-    <div class="linha2">
-      <div class="campo"><label>Responsável</label><select id="dResp"><option>Valmir Neto</option><option>Eduardo Reis</option><option>Guilherme Nunes</option><option>Gabriela Kulman</option></select></div>
-      <div class="campo"><label>Prazo</label><input id="dPrazo" type="date" value="2026-12-20"></div>
-    </div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:4px 0 14px"><input type="checkbox" id="dVal"> Revisei a interpretação e confirmo a criação da tarefa</label>
-    <button class="btn btn-verde" style="width:100%;justify-content:center" data-acao="registrar-decisao" data-id="${x.id}">Registrar decisão e enviar ao Tasks</button>`}`;
-  document.getElementById('painel').classList.add('aberto');
-  document.getElementById('veu').classList.add('on');
-  registrar(`<b>Hub</b> consultou desvio de ${x.conta} (CC ${x.cc}) · fontes: PDCA, Orçamento ${state.versaoOrc}${cap?', CAPEX':''}`);
-  operar({modulo:'pdca',tipo:'consulta',descricao:`Consultou desvio de ${x.conta}`,cc:x.cc},{silencioso:true});
+function renderPDCA(){
+  const ccs=[...new Set(PDCA.map(l=>l.cc))].sort();
+  if(pdcaSel.cc && !ccs.includes(pdcaSel.cc)) pdcaSel.cc='';
+  const box=document.getElementById('pdcaCC');
+  box.innerHTML=['',...ccs].map(c=>`<button type="button" data-cc="${c}" class="${pdcaSel.cc===c?'on':''}">${c?'CC '+c:'Total'}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ pdcaSel.cc=b.dataset.cc; renderPDCA(); }));
+  const F=PDCA_FECHADOS, ult=PDCA_MESES[F-1];
+  document.getElementById('pdcaRef').textContent=`Safra ${PDCA_MESES[0]} a ${PDCA_MESES[PDCA_MESES.length-1]} · meses fechados até ${ult} · ${pdcaSel.cc?'CC '+pdcaSel.cc:'Total'+(ccs.length?' ('+ccs.map(c=>'CC '+c).join(' + ')+')':'')} · dados fictícios`;
+  const L=linhasPdca();
+  if(!L.length){
+    document.getElementById('pdcaMacro').innerHTML='<div class="vazio" style="grid-column:1/-1">Nenhum centro de custo no seu escopo de acesso.</div>';
+    ['gCurva','gMesPdca','tContas','pdcaMeses'].forEach(id=>document.getElementById(id).innerHTML='');
+    return;
+  }
+  // Macro: total, operacional e pessoal
+  document.getElementById('pdcaMacro').innerHTML=[['Orçamento total',null],['Orçamento operacional','operacional'],['Orçamento pessoal','pessoal']].map(([nome,tipo],i)=>{
+    const sr=seriePdca(L.filter(l=>!tipo||l.tipo===tipo));
+    const safra=somaArr(sr.orc), oAc=somaArr(sr.orc.slice(0,F)), rAc=somaArr(sr.real), proj=somaArr(sr.proj);
+    return `<div class="card kpi macro-pdca ${i===0?'destaque':''}">
+      <div class="rot">${nome}</div><div class="val num">${fmtR(safra)}</div><div class="det">Orçado da safra</div>
+      <div class="mp-linhas">
+        <div><span>Realizado até ${ult}</span><b class="num">${fmtR(rAc)}</b>${deltaHtml(rAc,oAc,'vs. orçado')}</div>
+        <div><span>Projeção de fechamento</span><b class="num">${fmtR(proj)}</b>${deltaHtml(proj,safra,'vs. safra')}</div>
+      </div>
+      <div class="barra"><i style="width:${safra?Math.min(100,rAc/safra*100):0}%;background:${i===2?'var(--info)':i===1?'var(--ouro)':'var(--verde-700)'}"></i></div>
+      <div class="det" style="margin-top:6px">${fmt(safra?rAc/safra*100:0)}% da safra realizado</div></div>`;}).join('');
+  desenharPdca();
+  renderTabelaContas();
 }
+
+function desenharPdca(){ desenharCurva(); desenharMeses(); }
+
+function desenharCurva(){
+  const el=document.getElementById('gCurva'), W=el.clientWidth; if(!W) return;
+  const H=300, pl=56, pr=Math.min(170,W*0.22), pt=18, pb=34, n=PDCA_MESES.length, F=PDCA_FECHADOS;
+  const sr=seriePdca(linhasPdca()); if(!sr.orc.length) return;
+  const acum=a=>a.reduce((r,v,i)=>(r.push((r[i-1]||0)+v),r),[]);
+  const oA=acum(sr.orc), rA=acum(sr.real), pA=acum(sr.proj);
+  const maxY=Math.max(oA[n-1],pA[n-1])*1.08||1;
+  const x=i=>pl+i*(W-pl-pr)/(n-1), y=v=>pt+(H-pt-pb)*(1-v/maxY);
+  const passo=[1e5,2e5,5e5,1e6,2e6,2.5e6,5e6,1e7].find(p=>maxY/p<=6)||1e7;
+  let g='';
+  for(let v=0; v<=maxY; v+=passo) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EDE9"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5E6B66">${fmtEixo(v)}</text>`;
+  PDCA_MESES.forEach((m,i)=>{ g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${i<F?'#1B2420':'#5E6B66'}" font-weight="${i<F?700:400}">${m}</text>`; });
+  g+=`<line x1="${x(F-1)}" x2="${x(F-1)}" y1="${pt}" y2="${H-pb}" stroke="#9AA8A1" stroke-dasharray="3 4"/>`;
+  const pts=(arr,ini=0)=>arr.map((v,i)=>`${x(i+ini)},${y(v)}`).join(' ');
+  g+=`<polygon points="${x(0)},${y(0)} ${pts(rA)} ${x(F-1)},${y(0)}" fill="rgba(46,125,79,.12)"/>`;
+  g+=`<polyline points="${pts(oA)}" fill="none" stroke="#5E6B66" stroke-width="2"/>`;
+  g+=`<polyline points="${pts(pA.slice(F-1),F-1)}" fill="none" stroke="#2E7D4F" stroke-width="2" stroke-dasharray="6 5"/>`;
+  g+=`<polyline points="${pts(rA)}" fill="none" stroke="#2E7D4F" stroke-width="2.5"/>`;
+  const fimO=y(oA[n-1]), fimP=y(pA[n-1]); let lo=fimO-8, lp=fimP+16; if(Math.abs(lp-lo)<18){ if(fimP>=fimO){lp=lo+18;}else{lo=lp+18;} }
+  g+=`<circle cx="${x(n-1)}" cy="${fimO}" r="4.5" fill="#5E6B66" stroke="#fff" stroke-width="2"/><circle cx="${x(n-1)}" cy="${fimP}" r="4.5" fill="#2E7D4F" stroke="#fff" stroke-width="2"/>`;
+  g+=`<text x="${x(n-1)+10}" y="${lo}" font-size="12" font-weight="700" fill="#1B2420">Orçado ${fmtR(oA[n-1])}</text>`;
+  g+=`<text x="${x(n-1)+10}" y="${lp}" font-size="12" font-weight="700" fill="#2E7D4F">Projeção ${fmtR(pA[n-1])}</text>`;
+  g+=`<circle cx="${x(F-1)}" cy="${y(rA[F-1])}" r="5" fill="#2E7D4F" stroke="#fff" stroke-width="2"/><text x="${x(F-1)+10}" y="${y(rA[F-1])+18}" font-size="12" font-weight="700" fill="#1B2420">Realizado ${fmtR(rA[F-1])}</text>`;
+  const cw=(W-pl-pr)/(n-1);
+  PDCA_MESES.forEach((m,i)=>{
+    const tip=`${m}|Orçado acumulado: ${fmtR(oA[i])}|${i<F?'Realizado acumulado: '+fmtR(rA[i]):'Projeção acumulada: '+fmtR(pA[i])}`;
+    g+=`<g class="col"><line class="cross" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="#BB8940" stroke-width="1.5"/><rect x="${x(i)-cw/2}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent" data-tip="${tip}"/></g>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva acumulada de orçado, realizado e projeção">${g}</svg>`;
+}
+
+function desenharMeses(){
+  const el=document.getElementById('gMesPdca'), W=el.clientWidth; if(!W) return;
+  const H=280, pl=56, pr=12, pt=34, pb=34, n=PDCA_MESES.length, F=PDCA_FECHADOS;
+  const sr=seriePdca(linhasPdca());
+  const maxY=Math.max(...sr.orc, ...sr.real)*1.12||1;
+  const gw=(W-pl-pr)/n, y=v=>pt+(H-pt-pb)*(1-v/maxY), bw=Math.max(6,Math.min(26,gw*0.3));
+  const passo=[5e4,1e5,2e5,2.5e5,5e5,1e6,2e6].find(p=>maxY/p<=5)||2e6;
+  let g='';
+  for(let v=0; v<=maxY; v+=passo) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF3F0"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5E6B66">${fmtEixo(v)}</text>`;
+  PDCA_MESES.forEach((m,i)=>{
+    const cx=pl+gw*i+gw/2, sel=pdcaSel.meses.has(i);
+    if(i<F){
+      const o=sr.orc[i], r=sr.real[i], d=o?(r-o)/o*100:0, acima=r>o;
+      g+=`<g class="mes-g" data-mes="${i}" data-tip="${m}|Orçado: ${fmtR(o)}|Realizado: ${fmtR(r)}|Desvio: ${d>0?'+':''}${fmt(d)}%">
+        <rect class="fundo" x="${pl+gw*i+2}" y="${pt-26}" width="${gw-4}" height="${H-pt-pb+26}" rx="10" fill="${sel?'#FBF5DF':'transparent'}" ${sel?'stroke="#BB8940"':''}/>
+        <rect x="${cx-bw-1}" y="${y(o)}" width="${bw}" height="${H-pb-y(o)}" rx="4" fill="#B9C5BF"/>
+        <rect x="${cx+1}" y="${y(r)}" width="${bw}" height="${H-pb-y(r)}" rx="4" fill="${acima?'#B5502E':'#2E7D4F'}"/>
+        <text x="${cx}" y="${Math.min(y(o),y(r))-8}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${acima?'#A63A2B':'#1B2420'}">${d>0?'+':''}${fmt(d)}%</text></g>`;
+    } else {
+      g+=`<rect x="${cx-bw/2}" y="${y(sr.orc[i])}" width="${bw}" height="${H-pb-y(sr.orc[i])}" rx="4" fill="#E3E9E5" stroke="#C9D3CE" data-tip="${m}|Orçado: ${fmtR(sr.orc[i])}|Mês a realizar"/>`;
+    }
+    g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11" fill="${i<F?'#1B2420':'#5E6B66'}" font-weight="${i<F?700:400}">${m}</text>`;
+  });
+  const xd=pl+gw*F;
+  g+=`<line x1="${xd}" x2="${xd}" y1="${pt-26}" y2="${H-pb}" stroke="#9AA8A1" stroke-dasharray="3 4"/><text x="${xd+8}" y="${pt-12}" font-size="11.5" font-weight="600" fill="#1B2420">Meses a realizar →</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Orçado e realizado por mês">${g}</svg>`;
+  el.querySelectorAll('[data-mes]').forEach(gm=>gm.addEventListener('click',()=>alternarMesPdca(+gm.dataset.mes)));
+}
+
+function alternarMesPdca(i){
+  if(i>=PDCA_FECHADOS) return;
+  if(pdcaSel.meses.has(i)) pdcaSel.meses.delete(i); else pdcaSel.meses.add(i);
+  desenharMeses(); renderTabelaContas();
+}
+
+function renderTabelaContas(){
+  const F=PDCA_FECHADOS, sel=[...pdcaSel.meses].sort((a,b)=>a-b), meses=sel.length?sel:[...Array(F).keys()];
+  const chips=document.getElementById('pdcaMeses');
+  chips.innerHTML=`<button type="button" data-m="todos" class="${sel.length?'':'on'}">Acumulado (${PDCA_MESES[0]} a ${PDCA_MESES[F-1]})</button>`+
+    PDCA_MESES.map((m,i)=>`<button type="button" data-m="${i}" class="${pdcaSel.meses.has(i)?'on':''}" ${i>=F?'disabled title="Mês a realizar"':''}>${m}</button>`).join('');
+  chips.querySelectorAll('button:not([disabled])').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.m==='todos'){ pdcaSel.meses.clear(); desenharMeses(); renderTabelaContas(); } else alternarMesPdca(+b.dataset.m);
+  }));
+  document.getElementById('pdcaPeriodo').textContent=`Período: ${meses.map(i=>PDCA_MESES[i]).join(' + ')} · ${pdcaSel.cc?'CC '+pdcaSel.cc:'Total'} · selecione um ou mais meses`;
+  const porConta={};
+  linhasPdca().forEach(l=>{
+    const c=porConta[l.cod]||(porConta[l.cod]={cod:l.cod,conta:l.conta,tipo:l.tipo,o:0,r:0});
+    meses.forEach(i=>{ c.o+=l.orc[i]; c.r+=l.real[i]||0; });
+  });
+  const lista=Object.values(porConta).sort((a,b)=>b.r-a.r), totR=somaArr(lista.map(c=>c.r)), totO=somaArr(lista.map(c=>c.o));
+  const linha=(c,tot)=>{ const d=c.r-c.o, dp=c.o?d/c.o*100:0, part=totR?c.r/totR*100:0;
+    return `<tr><td>${tot?'<b>Total</b>':`<span class="cod">${c.cod}</span>${c.conta}`}</td><td>${tot?'':`<span class="chip">${c.tipo==='pessoal'?'Pessoal':'Operacional'}</span>`}</td>
+      <td class="r num">${fmtR(c.o)}</td><td class="r num">${fmtR(c.r)}</td>
+      <td class="r num ${d>0.5?'delta-up':d<-0.5?'delta-down':''}">${d>0?'+':''}${fmtR(d)}</td><td class="r num ${d>0.5?'delta-up':d<-0.5?'delta-down':''}">${dp>0?'+':''}${fmt(dp)}%</td>
+      <td>${tot?'':`<div class="part"><div class="trilha"><i style="width:${part}%"></i></div><span>${fmt(part)}%</span></div>`}</td></tr>`; };
+  document.getElementById('tContas').innerHTML=lista.map(c=>linha(c,false)).join('')+linha({o:totO,r:totR},true);
+}
+const roPdca=new ResizeObserver(()=>desenharPdca());
+roPdca.observe(document.getElementById('gCurva')); roPdca.observe(document.getElementById('gMesPdca'));
+
 function fecharPainel(){document.getElementById('painel').classList.remove('aberto');document.getElementById('veu').classList.remove('on');}
-async function registrarDecisao(id){
-  if(!document.getElementById('dVal').checked){toast('Confirme a <b>revisão humana</b> antes de criar a tarefa');return;}
-  const x=PDCA.find(r=>r.id===id);
-  const dec=document.getElementById('dDec').value, acao=document.getElementById('dAcao').value, resp=document.getElementById('dResp').value;
-  const pz=document.getElementById('dPrazo').value.split('-').reverse().join('/');
-  if(acao.trim().length<3){toast('Descreva a ação com ao menos 3 caracteres');return;}
-  if(!await operar({modulo:'pdca',tipo:'operacao',cc:x.cc,descricao:`Decisão "${dec}" em ${x.conta} · ação: ${acao.slice(0,120)} · ${resp} até ${pz}`})) return;
-  const nova={id:Date.now(),tit:acao,resp,prazo:pz,col:'A',origem:`PDCA · CC ${x.cc} · ${x.conta}`,nova:true,decisao:dec};
-  state.tarefas.unshift(nova); state.decididos[id]=dec;
-  registrar(`<b>Decisão</b> "${esc(dec)}" em ${x.conta} (CC ${x.cc}) · ação enviada ao <b>Tasks</b> · ${esc(resp)}, até ${esc(pz)}`);
-  fecharPainel(); renderTudo(); toast(`Tarefa criada no <b>Tasks</b> para ${esc(resp)}`);
-}
 
 /* ============ RENDER: TASKS ============ */
 function renderTasks(){
@@ -746,13 +789,13 @@ function renderGov(){
 /* ============ LINKS EXTERNOS ============ */
 function configLinks(){
   const set=(id,url)=>{const a=document.getElementById(id); if(url){a.href=url;}else{a.removeAttribute('href');a.style.opacity=.5;a.title='URL a configurar';a.onclick=()=>toast('URL do app <b>a configurar</b> em APPS_URL');}};
-  set('lnkPlanSem',APPS_URL.planejamento); set('lnkPlanOrc',APPS_URL.planejamento); set('lnkTasks',APPS_URL.tasks);
+  set('lnkPlanSem',APPS_URL.planejamento); set('lnkPlanOrc',APPS_URL.planejamento); set('lnkTasks',APPS_URL.tasks); set('lnkPdca',APPS_URL.pdca); set('lnkPdca2',APPS_URL.pdca);
 }
 
 /* ============ BUSCA ============ */
 document.getElementById('busca').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return; const q=e.target.value.toLowerCase();
-  if(/pdca|despesa|desvio|0226|0540|cc/.test(q)){ if(/0226|0540/.test(q)){document.getElementById('fCC').value=q.match(/0226|0540/)[0];} ir('pdca'); }
+  if(/pdca|despesa|desvio|0226|0540|cc/.test(q)){ if(/0226|0540/.test(q)){pdcaSel.cc=q.match(/0226|0540/)[0];} ir('pdca'); }
   else if(/capex|invest/.test(q)) ir('capex');
   else if(/dre/.test(q)) ir('m-dre');
   else if(/compra|requisi|fornecedor|pagamento/.test(q)) ir('m-solicitacoes');
@@ -1042,7 +1085,6 @@ const REDE = (()=>{
 })();
 
 function renderTudo(){
-  const k=document.getElementById('kpis'); if(k) k.innerHTML=kpiCards('');
   renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks(); renderCapex();
 }
 renderSidebar();

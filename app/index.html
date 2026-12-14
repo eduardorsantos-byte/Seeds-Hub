@@ -202,18 +202,38 @@
 <!-- ================= PDCA ================= -->
 <section class="view" id="v-pdca">
   <div class="cab-mod">
-    <div><span class="eyebrow">Acompanhar e agir</span><h1>PDCA · Despesas do fechamento</h1>
-      <p>Realizado contra a referência orçamentária e projeção de fechamento. Clique em uma linha para analisar o desvio e registrar uma decisão.</p></div>
-    <div class="filtros">
-      <select><option>Safra 26/27</option></select>
-      <select><option>Fechamento · Nov/26</option></select>
-      <select id="fCC"><option value="">Todos os CCs</option><option>0226</option><option>0540</option></select>
+    <div><span class="eyebrow">Frente 04 · Acompanhar</span><h1>PDCA · Despesas da safra</h1>
+      <p>Orçado, realizado e projeção de fechamento. Desvios por conta, hipóteses, decisões e ações ficam no app do PDCA.</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna escuro" id="pdcaCC" aria-label="Centro de custo"></div>
+      <a class="btn btn-ouro btn-sm" id="lnkPdca" target="_blank" rel="noopener">Abrir app do PDCA ↗</a>
     </div>
   </div>
-  <div class="grid g4" style="margin-top:18px" id="kpisPdca"></div>
-  <div class="card" style="margin-top:16px;padding:8px 8px 14px">
-    <table class="tabela"><thead><tr><th>Conta</th><th class="r">Orçado acum.</th><th class="r">Realizado acum.</th><th class="r">Desvio</th><th class="r">Desvio %</th><th class="r">Projeção fech.</th><th class="r">Orçado ano</th><th>Ação</th></tr></thead><tbody id="tPdca"></tbody></table>
-    <p class="aviso" style="padding:0 12px">Valores em R$ mil, fictícios. Abastecimento a definir com a TI: arquivo controlado, integração com o SAC ou visão tratada no Data Lake.</p>
+  <p class="aviso" id="pdcaRef" style="margin-top:12px"></p>
+  <div class="grid g3" style="margin-top:6px" id="pdcaMacro"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-cab"><div><h3>Curva acumulada da safra</h3><p class="aviso" style="margin:2px 0 0">Linha cheia = realizado · tracejado = projeção de fechamento</p></div>
+      <div class="leg2"><span><i class="sw" style="background:#5E6B66"></i>Orçado acumulado</span><span><i class="sw sw-a"></i>Realizado acumulado</span><span><i class="sw" style="background:none;border:1.5px dashed #2E7D4F"></i>Projeção</span></div></div>
+    <div class="grafico" id="gCurva"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-cab"><div><h3>Orçado e realizado por mês</h3><p class="aviso" style="margin:2px 0 0">Clique em um mês fechado para analisá-lo na tabela · % = desvio do mês</p></div>
+      <div class="leg2"><span><i class="sw" style="background:#B9C5BF"></i>Orçado</span><span><i class="sw sw-a"></i>Realizado dentro do orçado</span><span><i class="sw" style="background:#B5502E"></i>Realizado acima do orçado</span></div></div>
+    <div class="grafico" id="gMesPdca"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-cab"><div><h3>Orçado e realizado por conta</h3><p class="aviso" style="margin:2px 0 0" id="pdcaPeriodo"></p></div></div>
+    <div class="meses-chips" id="pdcaMeses" aria-label="Meses"></div>
+    <div style="overflow-x:auto"><table class="tabela tabela-contas"><thead><tr><th>Conta</th><th>Tipo</th><th class="r">Orçado</th><th class="r">Realizado</th><th class="r">Desvio</th><th class="r">Desvio %</th><th style="min-width:180px">Participação no realizado</th></tr></thead><tbody id="tContas"></tbody></table></div>
+    <p class="aviso">Valores em R$, fictícios. Abastecimento a definir com a TI: arquivo controlado, integração com o SAC ou visão tratada no Data Lake.</p>
+  </div>
+
+  <div class="faixa" style="margin-top:16px">
+    <p>Desvios por conta e centro de custo, hipóteses do agente, decisões e ações ficam no <b>app do PDCA</b>. O Hub mostra a visão consolidada.</p>
+    <a class="btn btn-claro" id="lnkPdca2" target="_blank" rel="noopener">Abrir app do PDCA ↗</a>
   </div>
 </section>
 

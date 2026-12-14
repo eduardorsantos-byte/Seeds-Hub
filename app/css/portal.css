@@ -89,6 +89,33 @@ body.sb-recolhido .sb-recolher svg{transform:rotate(180deg)}
 .passos-mod li::before{content:counter(p);width:24px;height:24px;flex:none;border-radius:50%;background:var(--menta);color:var(--verde-900);display:grid;place-items:center;font-size:12px;font-weight:700}
 @media(max-width:900px){.mod-info{grid-template-columns:1fr}}
 
+/* ---------- PDCA ---------- */
+.layout>main{min-width:0;width:100%}
+@media(max-width:700px){.topbar .brand-txt span{display:none}.topbar .topbar-in{padding:12px 16px;gap:12px}.topbar .selo-proto{display:none}main{padding:18px 14px}.cab-mod{padding:22px}.cab-mod h1{font-size:24px}.mp-linhas{grid-template-columns:1fr}}
+.macro-pdca .val{font-size:24px}
+.macro-pdca.destaque{border:1.5px solid var(--ouro)}
+.mp-linhas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mp-linhas div{background:var(--menta);border-radius:12px;padding:9px 11px}
+.mp-linhas span{display:block;font-size:11px;color:var(--muted)}
+.mp-linhas b{display:block;font-size:15px;color:var(--verde-900)}
+.mp-linhas small{font-size:11px}
+.grafico{width:100%;position:relative;overflow:hidden;min-width:0}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font-family:Montserrat,Helvetica,Arial,sans-serif}
+.grafico .col .cross{opacity:0;transition:opacity .12s}
+.grafico .col:hover .cross{opacity:1}
+.grafico .mes-g{cursor:pointer}
+.grafico .mes-g:hover .fundo{fill:#F1F6F3}
+.meses-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.meses-chips button{border:1px solid var(--linha);background:#fff;border-radius:50px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--verde-700)}
+.meses-chips button.on{background:var(--verde-900);border-color:var(--verde-900);color:#fff}
+.meses-chips button:disabled{opacity:.45;cursor:not-allowed}
+.tabela-contas .cod{font-size:11px;font-weight:700;color:var(--ouro-escuro);margin-right:6px}
+.part{display:flex;align-items:center;gap:8px}
+.part .trilha{flex:1;height:8px;background:#EEF3F0;border-radius:6px;overflow:hidden}
+.part .trilha i{display:block;height:100%;background:#2E7D4F;border-radius:0 4px 4px 0}
+.part span{font-size:11.5px;color:var(--muted);min-width:48px;text-align:right}
+
 /* ---------- Topo ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:var(--verde-900);color:#fff}
 .topbar-in{display:flex;align-items:center;gap:22px;padding:13px 24px;min-height:66px}
