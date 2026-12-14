@@ -7,11 +7,10 @@
     redefinida: ['ok', 'Senha definida. Entre com a nova senha.'],
   };
   for (const k of Object.keys(msgs)) if (q.has(k)) SH.aviso(aviso, ...msgs[k]);
-  if (q.get('erro') === 'sso') SH.aviso(aviso, 'erro', 'Não foi possível entrar com a conta Microsoft. Verifique se seu acesso ao Hub foi liberado.');
-  if (q.get('erro') === 'sso_indisponivel') SH.aviso(aviso, 'info', 'O acesso com Microsoft ainda não está configurado neste ambiente.');
 
-  fetch('/auth/config').then(r => r.json()).then(c => {
-    if (c.sso) document.getElementById('blocoSso').classList.remove('oculto');
+  SH_DOMINIO.pronto.then(c => {
+    document.getElementById('notaBloqueio').textContent = `Por segurança, após ${c.tentativas} tentativas sem sucesso o acesso fica bloqueado por ${c.bloqueioMin} minutos.`;
+    document.getElementById('ajudaEmail').textContent = `Somente e-mails ${c.dominios.map(d => '@' + d).join(' ou ')}.`;
     const nomes = { desenvolvimento: 'Desenvolvimento', homologacao: 'Homologação', producao: 'Produção' };
     document.getElementById('ambiente').textContent = nomes[c.ambiente] || c.ambiente;
   }).catch(() => {});
@@ -23,6 +22,7 @@
     const email = form.email.value.trim(), senha = form.senha.value;
     form.email.setAttribute('aria-invalid', String(!email)); form.senha.setAttribute('aria-invalid', String(!senha));
     if (!email || !senha) return SH.aviso(aviso, 'erro', 'Informe o e-mail e a senha.');
+    if (!SH_DOMINIO.permitido(email)) { form.email.setAttribute('aria-invalid', 'true'); return SH.aviso(aviso, 'erro', SH_DOMINIO.mensagem()); }
     SH.ocupado(btn, true, 'Entrando…');
     try {
       const r = await SH.enviar('/auth/login' + (q.get('proximo') ? '?proximo=' + encodeURIComponent(q.get('proximo')) : ''), { email, senha });

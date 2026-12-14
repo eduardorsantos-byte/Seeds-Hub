@@ -27,7 +27,7 @@ function matriz(def) {
 const PERFIS = {
   admin: {
     nome: 'Administrador',
-    descricao: 'Gerencia usuários, perfis e escopos. Acesso total. MFA obrigatório.',
+    descricao: 'Gerencia usuários, perfis e escopos. Acesso total.',
     permissoes: matriz({
       consultar: Object.keys(MODULOS), editar: NEGOCIO, importar: ['pdca'],
       exportar: NEGOCIO, administrar: ['admin'],

@@ -13,25 +13,20 @@
     <div class="cartao">
       <span class="selo" id="ambiente"></span>
       <h2 style="margin-top:12px">Acesso ao Seeds Hub</h2>
-      <p class="sub">Entre com o método definido pelo administrador.</p>
+      <p class="sub">Entre com seu e-mail corporativo e senha.</p>
       <div class="aviso" id="aviso" role="alert" tabindex="-1"></div>
-      <div id="blocoSso" class="oculto">
-        <a class="btn btn-linha" href="/auth/sso/entrar" style="text-decoration:none">
-          <svg width="16" height="16" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
-          Entrar com Microsoft</a>
-        <div class="divisor">ou com login local</div>
-      </div>
       <form id="form" novalidate>
-        <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
+        <div class="campo"><label for="email">E-mail corporativo</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="nome.sobrenome@slcagricola.com.br" aria-describedby="ajudaEmail"><span id="ajudaEmail" class="ajuda-campo">Somente e-mails @slcagricola.com.br.</span></div>
         <div class="campo"><label for="senha">Senha</label>
           <div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="128">
           <button type="button" data-alternar-senha="senha" aria-pressed="false">Mostrar</button></div></div>
         <div class="links"><a href="/esqueci.html">Esqueci minha senha</a></div>
         <button class="btn btn-verde" type="submit" id="entrar">Entrar</button>
       </form>
-      <p class="nota">Por segurança, após várias tentativas sem sucesso o acesso fica bloqueado por alguns minutos.</p>
+      <p class="nota" id="notaBloqueio">Por segurança, após 3 tentativas sem sucesso o acesso fica bloqueado por 15 minutos.</p>
+      <p class="nota">Ainda não tem acesso? Peça ao administrador do Seeds Hub.</p>
     </div>
   </section>
 </main>
-<script src="/js/http.js"></script><script src="/js/login.js"></script>
+<script src="/js/http.js"></script><script src="/js/dominio.js"></script><script src="/js/login.js"></script>
 </body></html>

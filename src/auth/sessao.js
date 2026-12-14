@@ -1,7 +1,7 @@
 'use strict';
 // Sessões no servidor. O cookie guarda só um token aleatório; o banco guarda o SHA-256 dele.
-// Expira por inatividade e por duração máxima. É renovada no login e na elevação (MFA)
-// e invalidada no logout, na desativação da conta ou na mudança de privilégios.
+// Expira por inatividade e por duração máxima. É renovada a cada login
+// e invalidada no logout, na redefinição de senha, na desativação da conta ou na mudança de privilégios.
 const { tokenAleatorio, sha256 } = require('./cripto');
 
 function lerCookies(req) {
@@ -33,19 +33,18 @@ function criarSessoes({ db, cfg }) {
     res.setHeader('Set-Cookie', [...lista.filter(c => !c.startsWith(NOME + '=')), `${NOME}=${encodeURIComponent(valor)}; ${atributos(maxAgeMs)}`]);
   }
 
-  function criar(req, res, usuario, { estagio = 'completa', mfaOk = false } = {}) {
+  function criar(req, res, usuario) {
     // Rotação: qualquer sessão anterior deste navegador é descartada antes de emitir a nova.
     const anterior = lerCookies(req)[NOME];
     if (anterior) db.prepare('DELETE FROM sessoes WHERE id = ?').run(sha256(anterior));
     const token = tokenAleatorio(32);
     const agora = Date.now();
     const s = {
-      id: sha256(token), usuario_id: usuario.id, csrf: tokenAleatorio(24), estagio,
-      mfa_ok: mfaOk ? 1 : 0, criado_em: agora, ultimo_acesso: agora, expira_em: agora + MAX_MS,
+      id: sha256(token), usuario_id: usuario.id, csrf: tokenAleatorio(24), criado_em: agora, ultimo_acesso: agora, expira_em: agora + MAX_MS,
       ip: req.ip, agente: String(req.headers['user-agent'] || '').slice(0, 200),
     };
-    db.prepare(`INSERT INTO sessoes (id, usuario_id, csrf, estagio, mfa_ok, criado_em, ultimo_acesso, expira_em, ip, agente)
-                VALUES (@id, @usuario_id, @csrf, @estagio, @mfa_ok, @criado_em, @ultimo_acesso, @expira_em, @ip, @agente)`).run(s);
+    db.prepare(`INSERT INTO sessoes (id, usuario_id, csrf, criado_em, ultimo_acesso, expira_em, ip, agente)
+                VALUES (@id, @usuario_id, @csrf, @criado_em, @ultimo_acesso, @expira_em, @ip, @agente)`).run(s);
     definirCookie(res, token, MAX_MS);
     return s;
   }

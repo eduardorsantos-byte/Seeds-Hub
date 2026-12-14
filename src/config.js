@@ -19,17 +19,17 @@ const config = {
 
   // Segredos
   sessaoSegredo: process.env.SESSAO_SEGREDO || '',
-  mfaChave: process.env.MFA_CHAVE || '',
 
   // Sessão
   sessaoInatividadeMin: num(process.env.SESSAO_INATIVIDADE_MIN, 30),
   sessaoMaxHoras: num(process.env.SESSAO_MAX_HORAS, 8),
 
   // Login
-  loginMaxTentativas: num(process.env.LOGIN_MAX_TENTATIVAS, 5),
+  loginMaxTentativas: num(process.env.LOGIN_MAX_TENTATIVAS, 3),
   loginBloqueioMin: num(process.env.LOGIN_BLOQUEIO_MIN, 15),
-  mfaAdmin: bool(process.env.MFA_ADMIN, true),
   tokenSenhaMin: num(process.env.TOKEN_SENHA_MIN, 30),
+  // Só e-mails destes domínios podem ter conta, entrar ou pedir redefinição de senha.
+  dominiosPermitidos: (process.env.DOMINIOS_PERMITIDOS || 'slcagricola.com.br').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
 
   // Limites de requisição (por IP, janela de 15 min)
   limiteGeral: num(process.env.LIMITE_GERAL, 600),
@@ -41,21 +41,12 @@ const config = {
   dbArquivo: process.env.DB_ARQUIVO || './dados/seeds-hub.db',
   envioEmail: process.env.ENVIO_EMAIL || 'console', // console (dev/homologação) | smtp (a configurar com a TI)
 
-  // SSO Microsoft Entra ID (habilitado só quando todos os parâmetros existem)
-  entra: {
-    tenantId: process.env.ENTRA_TENANT_ID || '',
-    clientId: process.env.ENTRA_CLIENT_ID || '',
-    clientSecret: process.env.ENTRA_CLIENT_SECRET || '',
-    redirectUri: process.env.ENTRA_REDIRECT_URI || '',
-    exigirMfaAdmin: bool(process.env.ENTRA_EXIGIR_MFA_ADMIN, true),
-  },
 };
-config.ssoHabilitado = Boolean(config.entra.tenantId && config.entra.clientId && config.entra.clientSecret && config.entra.redirectUri);
 
 function validar(cfg = config) {
   const erros = [];
   if (cfg.sessaoSegredo.length < 32) erros.push('SESSAO_SEGREDO deve ter ao menos 32 caracteres.');
-  if (cfg.mfaChave.length < 32) erros.push('MFA_CHAVE deve ter ao menos 32 caracteres.');
+  if (!cfg.dominiosPermitidos.length) erros.push('DOMINIOS_PERMITIDOS precisa ter ao menos um domínio.');
   if (cfg.ehProducao && !cfg.cookieSeguro) erros.push('Em produção, COOKIE_SEGURO deve ser verdadeiro.');
   if (cfg.ehProducao && !cfg.urlBase.startsWith('https://')) erros.push('Em produção, URL_BASE deve usar HTTPS.');
   return erros;

@@ -1,6 +1,6 @@
 'use strict';
 // Primitivas criptográficas: hash de senha (scrypt com salt), tokens aleatórios,
-// comparação em tempo constante e cifragem AES-256-GCM para segredos de MFA em repouso.
+// e comparação em tempo constante.
 const crypto = require('crypto');
 
 const SCRYPT = { N: 32768, r: 8, p: 1, keylen: 64, maxmem: 96 * 1024 * 1024 };
@@ -38,21 +38,4 @@ function iguais(a, b) {
   return crypto.timingSafeEqual(ba, bb);
 }
 
-function chaveDe(segredo) {
-  return crypto.createHash('sha256').update(segredo).digest();
-}
-function cifrar(texto, segredo) {
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', chaveDe(segredo), iv);
-  const enc = Buffer.concat([c.update(texto, 'utf8'), c.final()]);
-  return `v1.${iv.toString('base64url')}.${c.getAuthTag().toString('base64url')}.${enc.toString('base64url')}`;
-}
-function decifrar(pacote, segredo) {
-  const [v, iv, tag, enc] = String(pacote).split('.');
-  if (v !== 'v1') throw new Error('formato de segredo desconhecido');
-  const d = crypto.createDecipheriv('aes-256-gcm', chaveDe(segredo), Buffer.from(iv, 'base64url'));
-  d.setAuthTag(Buffer.from(tag, 'base64url'));
-  return Buffer.concat([d.update(Buffer.from(enc, 'base64url')), d.final()]).toString('utf8');
-}
-
-module.exports = { hashSenha, verificarSenha, HASH_FICTICIO, tokenAleatorio, sha256, hmac, iguais, cifrar, decifrar };
+module.exports = { hashSenha, verificarSenha, HASH_FICTICIO, tokenAleatorio, sha256, hmac, iguais };

@@ -24,12 +24,8 @@
         <h3 id="formTitulo">Novo usuário</h3>
         <input type="hidden" id="uId">
         <div class="campo"><label for="uNome">Nome</label><input id="uNome" maxlength="120" required></div>
-        <div class="campo"><label for="uEmail">E-mail</label><input id="uEmail" type="email" maxlength="254" required></div>
-        <div class="duas">
-          <div class="campo"><label for="uPerfil">Perfil</label><select id="uPerfil"></select></div>
-          <div class="campo"><label for="uMetodo">Método de acesso</label>
-            <select id="uMetodo"><option value="sso">SSO Microsoft</option><option value="local">Login local</option></select></div>
-        </div>
+        <div class="campo"><label for="uEmail">E-mail corporativo</label><input id="uEmail" type="email" maxlength="254" required placeholder="nome.sobrenome@slcagricola.com.br"></div>
+        <div class="campo"><label for="uPerfil">Perfil</label><select id="uPerfil"></select></div>
         <div class="campo"><label for="uEscopo">Escopo de centros de custo</label><input id="uEscopo" value="*" aria-describedby="ajudaEscopo">
           <span id="ajudaEscopo" class="ajuda">Use * para todos ou liste os CCs separados por vírgula. Ex.: 0226, 0540</span></div>
         <label class="check oculto" id="linhaAtivo"><input type="checkbox" id="uAtivo"> Conta ativa</label>
@@ -42,13 +38,12 @@
           <button type="button" class="btn-mini" data-op="link-senha">Gerar link de senha</button>
           <button type="button" class="btn-mini" data-op="desbloquear">Desbloquear</button>
           <button type="button" class="btn-mini" data-op="revogar-sessoes">Encerrar sessões</button>
-          <button type="button" class="btn-mini perigo" data-op="resetar-mfa">Redefinir MFA</button>
         </div>
-        <p class="ajuda">Alterar perfil, escopo, método ou status encerra as sessões ativas da pessoa. Tudo fica na auditoria.</p>
+        <p class="ajuda">Ao criar, o sistema gera um link para a pessoa definir a própria senha. Alterar perfil, escopo ou status encerra as sessões ativas. Tudo fica na auditoria.</p>
       </form>
       <div class="card">
         <div class="cab"><h3>Usuários</h3><input id="filtro" placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários"></div>
-        <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Usuário</th><th>Perfil</th><th>Escopo</th><th>Acesso</th><th>Situação</th><th>Último login</th><th></th></tr></thead>
+        <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Usuário</th><th>Perfil</th><th>Escopo</th><th>Senha</th><th>Situação</th><th>Último login</th><th></th></tr></thead>
         <tbody id="tUsuarios"></tbody></table></div>
       </div>
     </div>

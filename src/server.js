@@ -11,5 +11,4 @@ if (erros.length) {
 const { app } = criarApp(config);
 app.listen(config.porta, () => {
   console.log(`Seeds Hub · ambiente ${config.ambiente} · ${config.urlBase} (porta ${config.porta})`);
-  if (!config.ssoHabilitado) console.log('SSO Microsoft Entra ID desabilitado: parâmetros ENTRA_* não configurados.');
 });

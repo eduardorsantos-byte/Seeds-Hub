@@ -1,7 +1,7 @@
 'use strict';
 // Área administrativa. Todo conteúdo vindo do servidor é escapado antes de ir para a tela.
 (function () {
-  let SESSAO = null, USUARIOS = [], MATRIZ = null;
+  let SESSAO = null, USUARIOS = [], MATRIZ = null, DOMINIOS = ['slcagricola.com.br'];
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const data = ms => ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
@@ -23,7 +23,7 @@
   function modal(titulo, html, { confirmar = 'Confirmar', soFechar = false } = {}) {
     return new Promise(res => {
       $('mTitulo').textContent = titulo; $('mCorpo').innerHTML = html;
-      $('mOk').textContent = soFechar ? 'Fechar' : confirmar; $('mCancelar').hidden = soFechar;
+      $('mOk').textContent = soFechar ? 'Fechar' : confirmar; $('mCancelar').classList.toggle('oculto', soFechar);
       $('modal').classList.remove('oculto'); $('mOk').focus();
       const fim = v => { $('modal').classList.add('oculto'); $('mOk').onclick = $('mCancelar').onclick = null; res(v); };
       $('mOk').onclick = () => fim(true); $('mCancelar').onclick = () => fim(false);
@@ -42,7 +42,7 @@
         <td><b>${esc(u.nome)}</b><small>${esc(u.email)}</small></td>
         <td>${esc(MATRIZ.perfis.find(p => p.perfil === u.perfil)?.nome || u.perfil)}</td>
         <td>${u.escopo.includes('*') ? 'Todos' : esc(u.escopo.join(', '))}</td>
-        <td>${u.metodo === 'sso' ? '<span class="tag t-info">SSO</span>' : '<span class="tag t-neutro">Local</span>'}${u.perfil === 'admin' ? (u.mfa ? '<span class="tag t-ok">MFA</span>' : '<span class="tag t-alerta">MFA pendente</span>') : ''}${u.metodo === 'local' && !u.senhaDefinida ? '<span class="tag t-alerta">Senha não definida</span>' : ''}</td>
+        <td>${u.senhaDefinida ? '<span class="tag t-ok">Definida</span>' : '<span class="tag t-alerta">Aguardando definição</span>'}</td>
         <td>${u.ativo ? '<span class="tag t-ok">Ativa</span>' : '<span class="tag t-erro">Desativada</span>'}${u.bloqueado ? '<span class="tag t-erro">Bloqueada</span>' : ''}<small>${u.sessoesAtivas} sessão(ões)</small></td>
         <td>${data(u.ultimoLogin)}</td>
         <td><button class="btn-mini" data-editar="${u.id}">Editar</button></td>
@@ -51,17 +51,16 @@
   async function carregarUsuarios() { USUARIOS = (await api('/api/admin/usuarios')).usuarios; renderUsuarios(); }
 
   function limparForm() {
-    $('formUsuario').reset(); $('uId').value = ''; $('uEscopo').value = '*'; $('uEmail').disabled = false;
+    $('formUsuario').reset(); $('uId').value = ''; $('uEscopo').value = '*'; $('uEmail').disabled = false; $('uPerfil').value = 'analista';
     $('formTitulo').textContent = 'Novo usuário'; $('salvar').textContent = 'Criar usuário';
     ['cancelarEdicao', 'acoesConta', 'linhaAtivo'].forEach(i => $(i).classList.add('oculto'));
   }
   function editar(id) {
     const u = USUARIOS.find(x => x.id === id); if (!u) return;
     $('uId').value = u.id; $('uNome').value = u.nome; $('uEmail').value = u.email; $('uEmail').disabled = true;
-    $('uPerfil').value = u.perfil; $('uMetodo').value = u.metodo; $('uEscopo').value = u.escopo.join(', '); $('uAtivo').checked = u.ativo;
+    $('uPerfil').value = u.perfil; $('uEscopo').value = u.escopo.join(', '); $('uAtivo').checked = u.ativo;
     $('formTitulo').textContent = `Editar · ${u.nome}`; $('salvar').textContent = 'Salvar alterações';
     ['cancelarEdicao', 'acoesConta', 'linhaAtivo'].forEach(i => $(i).classList.remove('oculto'));
-    document.querySelector('[data-op="link-senha"]').hidden = u.metodo !== 'local';
     $('uNome').focus();
   }
   const lerEscopo = () => $('uEscopo').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -69,7 +68,7 @@
   $('formUsuario').addEventListener('submit', async e => {
     e.preventDefault();
     const id = Number($('uId').value);
-    const corpo = { nome: $('uNome').value.trim(), perfil: $('uPerfil').value, metodo: $('uMetodo').value, escopo: lerEscopo() };
+    const corpo = { nome: $('uNome').value.trim(), perfil: $('uPerfil').value, escopo: lerEscopo() };
     if (corpo.escopo.some(c => !/^(\*|\d{4})$/.test(c))) return aviso('erro', 'Escopo inválido. Use * ou códigos de 4 dígitos.');
     try {
       if (id) {
@@ -78,7 +77,9 @@
         const r = await api(`/api/admin/usuarios/${id}`, { method: 'PATCH', corpo: { ...corpo, ativo: $('uAtivo').checked } });
         aviso('ok', 'Usuário atualizado.' + (r.sessoesRevogadas ? ` ${r.sessoesRevogadas} sessão(ões) encerrada(s).` : ''));
       } else {
-        const r = await api('/api/admin/usuarios', { method: 'POST', corpo: { ...corpo, email: $('uEmail').value.trim() } });
+        const email = $('uEmail').value.trim().toLowerCase();
+        if (!DOMINIOS.includes(email.split('@').pop())) return aviso('erro', `Use um e-mail corporativo ${DOMINIOS.map(d => '@' + d).join(' ou ')}.`);
+        const r = await api('/api/admin/usuarios', { method: 'POST', corpo: { ...corpo, email } });
         aviso('ok', 'Usuário criado.');
         if (r.linkDefinicaoSenha) await mostrarLink(r.linkDefinicaoSenha, r.usuario.nome);
       }
@@ -93,7 +94,6 @@
     'link-senha': ['Gerar link de senha', 'Um novo link de uso único será gerado e o anterior deixará de valer.'],
     desbloquear: ['Desbloquear conta', 'As tentativas de login falhas serão zeradas.'],
     'revogar-sessoes': ['Encerrar sessões', 'A pessoa precisará entrar novamente em todos os dispositivos.'],
-    'resetar-mfa': ['Redefinir MFA', 'O app autenticador atual deixará de valer. No próximo login, a pessoa cadastrará um novo.'],
   };
   $('acoesConta').addEventListener('click', async e => {
     const b = e.target.closest('[data-op]'); if (!b) return;
@@ -124,8 +124,8 @@
       <td><span class="tag ${COR[a.resultado] || 't-neutro'}">${esc(a.resultado)}</span></td><td>${esc(a.detalhe || '')}</td><td>${esc(a.ip || '')}</td></tr>`).join('')
       || '<tr><td colspan="6">Sem eventos.</td></tr>';
   }
-  ['login', 'login_sso', 'logout', 'mfa', 'mfa_cadastrado', 'conta_bloqueada', 'acesso_negado', 'csrf_rejeitado', 'limite_excedido',
-    'senha_redefinida', 'senha_redefinicao_solicitada', 'usuario_criado', 'usuario_alterado', 'sessoes_revogadas', 'operacao', 'consulta']
+  ['login', 'logout', 'conta_bloqueada', 'conta_desbloqueada', 'acesso_negado', 'csrf_rejeitado', 'limite_excedido',
+    'senha_redefinida', 'senha_redefinicao_solicitada', 'usuario_criado', 'usuario_alterado', 'link_senha_gerado', 'sessoes_revogadas', 'operacao', 'consulta']
     .forEach(e => $('fEvento').insertAdjacentHTML('beforeend', `<option value="${e}">${e}</option>`));
   $('fEvento').addEventListener('change', () => carregarAuditoria().catch(err => aviso('erro', err.message)));
   $('atualizarAud').addEventListener('click', () => carregarAuditoria().catch(err => aviso('erro', err.message)));
@@ -143,7 +143,9 @@
       SESSAO = await api('/auth/eu');
       $('quem').textContent = SESSAO.nome;
       MATRIZ = await api('/api/admin/matriz');
+      DOMINIOS = (await api('/auth/config')).dominios;
       $('uPerfil').innerHTML = MATRIZ.perfis.map(p => `<option value="${esc(p.perfil)}">${esc(p.nome)}</option>`).join('');
+      $('uPerfil').value = 'analista'; // menor privilégio como padrão
       renderMatriz(); await carregarUsuarios();
     } catch (err) { aviso('erro', err.message); }
   })();

@@ -1,6 +1,13 @@
 'use strict';
-// Política de senha: comprimento mínimo, lista de senhas comuns e proibição de conter nome ou e-mail.
-// Segue a linha do NIST SP 800-63B: comprimento e bloqueio de senhas conhecidas, sem regras de composição forçada.
+// Política de senha forte: ao menos 12 caracteres com letra maiúscula, letra minúscula, número e símbolo;
+// sem senhas comuns, sem repetir um só caractere e sem conter o nome ou o e-mail da pessoa.
+const REQUISITOS = [
+  { id: 'tamanho', texto: 'Ao menos 12 caracteres', ok: s => s.length >= 12 },
+  { id: 'maiuscula', texto: 'Uma letra maiúscula', ok: s => /\p{Lu}/u.test(s) },
+  { id: 'minuscula', texto: 'Uma letra minúscula', ok: s => /\p{Ll}/u.test(s) },
+  { id: 'numero', texto: 'Um número', ok: s => /\d/.test(s) },
+  { id: 'simbolo', texto: 'Um símbolo (ex.: ! @ # $ % & *)', ok: s => /[^\p{L}\d\s]/u.test(s) },
+];
 const COMUNS = new Set([
   '123456789012', 'senha1234567', 'senhasenha12', 'qwertyuiop12', 'password1234', 'administrador',
   'slcsementes1', 'slcagricola1', 'seedshub1234', 'sementes2026', 'sementes2027', 'mudar@123456',
@@ -10,7 +17,7 @@ const COMUNS = new Set([
 function validarSenha(senha, { email = '', nome = '' } = {}) {
   const erros = [];
   const s = String(senha || '');
-  if (s.length < 12) erros.push('A senha deve ter ao menos 12 caracteres.');
+  for (const r of REQUISITOS) if (!r.ok(s)) erros.push(`Falta: ${r.texto.toLowerCase()}.`);
   if (s.length > 128) erros.push('A senha deve ter no máximo 128 caracteres.');
   const baixa = s.toLowerCase();
   if (COMUNS.has(baixa)) erros.push('Essa senha é muito comum. Escolha outra.');
@@ -22,4 +29,4 @@ function validarSenha(senha, { email = '', nome = '' } = {}) {
   return [...new Set(erros)];
 }
 
-module.exports = { validarSenha };
+module.exports = { validarSenha, REQUISITOS };

@@ -4,6 +4,7 @@
     e.preventDefault();
     const email = form.email.value.trim();
     if (!email) return SH.aviso(aviso, 'erro', 'Informe o e-mail.');
+    if (!SH_DOMINIO.permitido(email)) return SH.aviso(aviso, 'erro', SH_DOMINIO.mensagem());
     SH.ocupado(btn, true, 'Enviando…');
     try {
       const r = await SH.enviar('/auth/esqueci', { email });

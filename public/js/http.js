@@ -27,7 +27,7 @@
     if (lista && lista.length > 1) {
       const ul = document.createElement('ul');
       lista.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
-      el.textContent = 'Revise a senha:'; el.appendChild(ul);
+      el.textContent = texto; el.appendChild(ul);
     }
     el.focus();
   }

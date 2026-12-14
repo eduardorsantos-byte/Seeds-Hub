@@ -13,15 +13,10 @@ const MIGRACOES = [
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
     perfil TEXT NOT NULL CHECK (perfil IN ('admin','gestor','analista','leitura')),
     escopo_cc TEXT NOT NULL DEFAULT '["*"]',
-    metodo TEXT NOT NULL DEFAULT 'local' CHECK (metodo IN ('local','sso')),
     senha_hash TEXT,
     ativo INTEGER NOT NULL DEFAULT 1,
     tentativas_falhas INTEGER NOT NULL DEFAULT 0,
     bloqueado_ate INTEGER,
-    mfa_segredo TEXT,
-    mfa_ativo INTEGER NOT NULL DEFAULT 0,
-    mfa_ultimo_passo INTEGER,
-    entra_oid TEXT,
     ultimo_login INTEGER,
     criado_em INTEGER NOT NULL,
     atualizado_em INTEGER NOT NULL
@@ -30,8 +25,6 @@ const MIGRACOES = [
     id TEXT PRIMARY KEY,               -- SHA-256 do token; o token em si só existe no cookie
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     csrf TEXT NOT NULL,
-    estagio TEXT NOT NULL CHECK (estagio IN ('completa','mfa_pendente','mfa_cadastro')),
-    mfa_ok INTEGER NOT NULL DEFAULT 0,
     criado_em INTEGER NOT NULL,
     ultimo_acesso INTEGER NOT NULL,
     expira_em INTEGER NOT NULL,
@@ -59,12 +52,6 @@ const MIGRACOES = [
     requisicao TEXT
   );
   CREATE INDEX idx_auditoria_quando ON auditoria(quando);
-  CREATE TABLE sso_transacoes (
-    state TEXT PRIMARY KEY,
-    nonce TEXT NOT NULL,
-    verificador TEXT NOT NULL,
-    expira_em INTEGER NOT NULL
-  );
   `,
 ];
 

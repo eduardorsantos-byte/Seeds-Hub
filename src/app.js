@@ -115,10 +115,7 @@ function criarApp(cfg, { db: dbExistente } = {}) {
   app.use('/api/admin', criarRotasAdmin(ctx));
   app.use('/api', criarRotasApi(ctx));
   app.get('/', ctx.mw.exigirSessao(), ctx.mw.exigir('inicio', 'consultar'), (req, res) => res.sendFile(path.join(RAIZ, 'app/index.html')));
-  app.get('/admin', ctx.mw.exigirSessao(), ctx.mw.exigir('admin', 'administrar'), (req, res) => {
-    if (cfg.mfaAdmin && !req.sessao.mfa_ok) return res.redirect(303, '/erro.html?c=403');
-    res.sendFile(path.join(RAIZ, 'app/admin.html'));
-  });
+  app.get('/admin', ctx.mw.exigirSessao(), ctx.mw.exigir('admin', 'administrar'), (req, res) => res.sendFile(path.join(RAIZ, 'app/admin.html')));
   app.use('/app', ctx.mw.exigirSessao(), express.static(path.join(RAIZ, 'app'), { index: false }));
 
   // ---------- Erros ----------

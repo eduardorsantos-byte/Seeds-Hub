@@ -4,12 +4,14 @@ Fonte de verdade: `src/auth/permissoes.js`. Acesso negado por padrão: o que nã
 
 ## Perfis
 
-| Perfil | Uso | MFA |
-|---|---|---|
-| Administrador | Gerencia usuários, perfis, escopos e auditoria. Acesso total | Obrigatório |
-| Gestor (coordenação) | Consulta tudo, decide e incorpora versões | Pelo método de acesso |
-| Analista | Opera os módulos de negócio | Pelo método de acesso |
-| Leitura | Somente consulta | Pelo método de acesso |
+| Perfil | Uso |
+|---|---|
+| Administrador | Cria contas, define perfis e escopos, gera links de senha, consulta a auditoria. Acesso total |
+| Gestor (coordenação) | Consulta tudo, decide e incorpora versões |
+| Analista | Opera os módulos de negócio |
+| Leitura | Somente consulta |
+
+Todas as contas usam e-mail @slcagricola.com.br e são criadas pelo administrador.
 
 ## Permissões por módulo
 
@@ -37,7 +39,7 @@ Próximos escopos a avaliar com a área: unidade (UBS), safra e cenário.
 
 ## Regras administrativas
 
-- Mudar perfil, escopo, método de acesso ou status encerra as sessões da pessoa.
+- Mudar perfil, escopo ou status encerra as sessões da pessoa.
 - Ninguém desativa nem rebaixa a própria conta.
 - Sempre resta ao menos um administrador ativo.
 - Toda mudança fica na auditoria com o valor anterior e o novo.

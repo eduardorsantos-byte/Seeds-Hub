@@ -3,7 +3,7 @@
 // esconder um botão na tela nunca é o único controle.
 const { pode } = require('./permissoes');
 
-function criarMiddlewares({ cfg, sessoes }) {
+function criarMiddlewares({ sessoes }) {
   function carregarSessao(req, res, next) {
     const r = sessoes.ler(req);
     req.sessao = r.sessao || null;
@@ -14,14 +14,9 @@ function criarMiddlewares({ cfg, sessoes }) {
 
   const ehApi = req => req.originalUrl.startsWith('/api/') || req.originalUrl.startsWith('/auth/');
 
-  // estagios: quais estágios de sessão a rota aceita (padrão: só sessão completa)
-  function exigirSessao(estagios = ['completa']) {
+  function exigirSessao() {
     return (req, res, next) => {
-      if (req.sessao && estagios.includes(req.sessao.estagio)) return next();
-      if (req.sessao && req.sessao.estagio !== 'completa') {
-        if (ehApi(req)) return res.status(401).json({ erro: 'Conclua a verificação em duas etapas.', codigo: 'mfa_requerido' });
-        return res.redirect(303, '/mfa.html');
-      }
+      if (req.sessao) return next();
       const expirou = req.motivoSessao === 'expirada';
       if (ehApi(req)) {
         return res.status(401).json({
@@ -42,14 +37,7 @@ function criarMiddlewares({ cfg, sessoes }) {
     };
   }
 
-  // Defesa em profundidade: área administrativa exige sessão que passou por MFA.
-  function exigirMfa(req, res, next) {
-    if (!cfg.mfaAdmin || req.sessao?.mfa_ok) return next();
-    req.ctx.auditar(req, { evento: 'acesso_negado', resultado: 'negado', detalhe: 'área administrativa sem MFA' });
-    return res.status(403).json({ erro: 'A área administrativa exige verificação em duas etapas.', codigo: 'mfa_requerido' });
-  }
-
-  return { carregarSessao, exigirSessao, exigir, exigirMfa };
+  return { carregarSessao, exigirSessao, exigir };
 }
 
 module.exports = { criarMiddlewares };
