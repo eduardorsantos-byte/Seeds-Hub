@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Verificação em duas etapas · Seeds Hub</title>
+<link rel="stylesheet" href="/css/base.css"></head>
+<body>
+<main class="auth">
+  <aside class="auth-marca">
+    <div class="logo"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg></span><div><b>Seeds Hub</b><small>Home for Unified Business Information</small></div></div>
+    <div><h1>Informação validada, no formato certo, a tempo da decisão.</h1><p>Administração de Produção de Sementes · acesso único aos apps da área.</p></div>
+    <div class="rodape">Acesso restrito a usuários autorizados. As ações ficam registradas.</div>
+  </aside>
+  <section class="auth-form">
+    <div class="cartao">
+      <h2>Verificação em duas etapas</h2>
+      <p class="sub" id="sub">Digite o código de 6 dígitos do seu aplicativo autenticador.</p>
+      <div class="aviso" id="aviso" role="alert" tabindex="-1"></div>
+      <div id="cadastro" class="oculto">
+        <p style="font-size:13px;margin-bottom:12px">Primeiro acesso como administrador: cadastre o Seeds Hub no Microsoft Authenticator ou em outro app autenticador.</p>
+        <div class="qr"><img id="qr" alt="QR code para cadastrar o Seeds Hub no aplicativo autenticador">
+          <div style="font-size:12px">1. Abra o app autenticador<br>2. Adicione conta e leia o QR code<br>3. Digite o código gerado abaixo<span style="display:block;margin-top:8px;color:var(--muted)">Sem câmera? Use a chave:</span><code id="chave"></code></div></div>
+      </div>
+      <form id="form" novalidate>
+        <div class="campo codigo"><label for="codigo">Código de verificação</label>
+          <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+        <button class="btn btn-verde" type="submit" id="confirmar">Confirmar</button>
+      </form>
+      <button class="btn btn-linha" type="button" id="cancelar" style="margin-top:10px">Cancelar e sair</button>
+      <p class="nota">Perdeu acesso ao app autenticador? Peça a outro administrador para redefinir seu MFA.</p>
+    </div>
+  </section>
+</main>
+<script src="/js/http.js"></script><script src="/js/mfa.js"></script>
+</body></html>

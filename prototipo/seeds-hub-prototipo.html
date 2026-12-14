@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seeds Hub · Home for Unified Business Information</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<style>
+:root{
+  --verde-900:#01261E; --verde-800:#0B3329; --verde-700:#314539; --verde-500:#586C66; --verde-400:#5F6E5B;
+  --ouro:#BB8940; --ouro-escuro:#705227; --creme:#FBF5DF; --menta:#F4FBF7; --gelo:#F8FDF8;
+  --texto:#1B2420; --muted:#5E6B66; --linha:#DCE5E0; --branco:#fff;
+  --ok:#2E7D4F; --alerta:#B5651D; --risco:#A63A2B; --info:#2F5D7C;
+  --raio:18px; --sombra:0 6px 24px rgba(1,38,30,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Montserrat,Helvetica,Arial,sans-serif;color:var(--texto);background:var(--gelo);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Topo ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--verde-900);color:#fff}
+.topbar-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:14px 28px}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.brand-mark{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.brand-txt b{font-weight:700;font-size:18px;letter-spacing:.5px}
+.brand-txt span{display:block;white-space:nowrap;font-size:10.5px;font-weight:300;letter-spacing:1.6px;text-transform:uppercase;opacity:.75}
+.nav{display:flex;align-items:center;gap:2px;margin-left:6px;flex-wrap:nowrap;white-space:nowrap}
+.nav a{padding:8px 12px;border-radius:50px;font-weight:500;font-size:13px;opacity:.8;transition:.2s}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.nav a.ativo{opacity:1;background:#fff;color:var(--verde-900)}
+.top-dir{margin-left:auto;display:flex;align-items:center;gap:14px}
+.busca{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);border-radius:50px;padding:7px 14px;width:180px}
+.busca input{background:none;border:0;outline:0;color:#fff;font-family:inherit;font-size:12.5px;width:100%}
+.busca input::placeholder{color:rgba(255,255,255,.6)}
+.user{display:flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap}
+@media(max-width:1480px){.user>div:last-child{display:none}.selo-proto{display:none}}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--ouro);color:var(--verde-900);display:grid;place-items:center;font-weight:700}
+.selo-proto{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;border:1px solid var(--ouro);color:var(--ouro);padding:3px 10px;border-radius:50px}
+
+/* ---------- Layout ---------- */
+main{max-width:1320px;margin:0 auto;padding:28px}
+.view{display:none}
+.view.ativa{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-titulo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:34px 0 16px}
+.sec-titulo h2{font-size:22px;font-weight:700;color:var(--verde-900)}
+.sec-titulo p{color:var(--muted);font-size:13px;max-width:720px}
+.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--ouro);font-weight:600}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.nav{display:none}}
+@media(max-width:700px){.g4,.g3,.g2{grid-template-columns:1fr}.busca{display:none}}
+.card{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:20px;box-shadow:var(--sombra)}
+
+/* ---------- Botões / tags ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:50px;padding:10px 20px;font-weight:500;font-size:13px;border:1px solid transparent;transition:.2s}
+.btn-claro{border-color:#fff;color:#fff;background:transparent}.btn-claro:hover{background:#fff;color:var(--verde-900)}
+.btn-ouro{background:var(--ouro);color:var(--verde-900);font-weight:600}.btn-ouro:hover{filter:brightness(1.06)}
+.btn-verde{background:var(--verde-900);color:#fff}.btn-verde:hover{background:var(--verde-700)}
+.btn-linha{border-color:var(--verde-900);color:var(--verde-900);background:transparent}.btn-linha:hover{background:var(--verde-900);color:#fff}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.4px;padding:3px 10px;border-radius:50px;white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-existe{background:#E8F1EC;color:var(--ok)}
+.t-proposto{background:#FBF1E1;color:var(--ouro-escuro)}
+.t-validado{background:#E3EEF6;color:var(--info)}
+.t-depende{background:#F7E6E3;color:var(--risco)}
+.t-dev{background:#EEF0EA;color:var(--verde-400)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:28px;color:#fff;padding:56px 56px 48px;min-height:360px;
+  background:
+   radial-gradient(900px 380px at 88% 110%, rgba(187,137,64,.85), transparent 60%),
+   radial-gradient(600px 300px at 70% 20%, rgba(187,137,64,.25), transparent 70%),
+   linear-gradient(110deg,#01261E 0%,#01261E 42%,#314539 75%,#705227 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:
+   repeating-linear-gradient(100deg, rgba(255,255,255,.035) 0 2px, transparent 2px 22px);pointer-events:none;mask-image:linear-gradient(90deg,transparent 45%,#000)}
+.hero h1{font-size:46px;line-height:1.08;font-weight:700;max-width:640px;position:relative;z-index:1}
+.hero p.sub{font-size:19px;font-weight:300;margin:16px 0 26px;max-width:600px;position:relative;z-index:1}
+.hero .acoes{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-ciclo{position:absolute;right:48px;top:48px;z-index:1;background:rgba(1,38,30,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:18px 20px;width:300px}
+.hero-ciclo h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ouro);margin-bottom:10px}
+.hero-ciclo li{list-style:none;display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.15)}
+.hero-ciclo li:last-child{border:0}
+.hero-ciclo .pt{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.12)}
+.hero-ciclo .pt.ok{background:var(--ouro);color:var(--verde-900)}
+@media(max-width:1100px){.hero-ciclo{position:relative;right:auto;top:auto;margin-top:28px;width:auto}.hero h1{font-size:34px}.hero{padding:36px}}
+
+/* ---------- KPIs ---------- */
+.kpi .rot{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .val{font-size:26px;font-weight:700;color:var(--verde-900);margin:6px 0 2px}
+.kpi .det{font-size:12px;color:var(--muted)}
+.kpi .barra{height:6px;border-radius:6px;background:#EDF2EF;margin-top:12px;overflow:hidden}
+.kpi .barra i{display:block;height:100%;border-radius:6px}
+.delta-up{color:var(--risco);font-weight:600}.delta-neu{color:var(--verde-700);font-weight:600}.delta-down{color:var(--ok);font-weight:600}
+
+/* ---------- Apps ---------- */
+.app{position:relative;cursor:pointer;transition:.2s;display:flex;flex-direction:column;gap:10px;min-height:190px}
+.app:hover{transform:translateY(-3px);border-color:var(--ouro)}
+.app .ico{width:46px;height:46px;border-radius:14px;background:var(--menta);display:grid;place-items:center;color:var(--verde-900)}
+.app h3{font-size:16px;font-weight:700;color:var(--verde-900)}
+.app p{font-size:12.5px;color:var(--muted);flex:1}
+.app .rodape{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.app.futuro{background:transparent;box-shadow:none;border-style:dashed;cursor:default}
+.app.futuro:hover{transform:none;border-color:var(--linha)}
+.app.futuro .ico{background:#EEF0EA;color:var(--verde-500)}
+
+/* ---------- Fluxo ---------- */
+.fluxo{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative}
+.passo{position:relative;padding:18px 14px 16px;text-align:center}
+.passo .bolha{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:var(--verde-900);color:#fff;display:grid;place-items:center;position:relative;z-index:1;border:4px solid var(--gelo)}
+.passo:nth-child(n+4) .bolha{background:var(--verde-700)}
+.passo h5{font-size:13px;font-weight:700;color:var(--verde-900)}
+.passo p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.passo .fase{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ouro);font-weight:600;margin-bottom:8px;display:block}
+.fluxo::before{content:"";position:absolute;left:8%;right:8%;top:66px;height:2px;background:linear-gradient(90deg,var(--verde-900),var(--ouro))}
+@media(max-width:1100px){.fluxo{grid-template-columns:repeat(2,1fr)}.fluxo::before{display:none}}
+
+/* ---------- Tabelas ---------- */
+.tabela{width:100%;border-collapse:collapse;font-size:13px}
+.tabela th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1.5px solid var(--linha);background:#FBFDFC}
+.tabela td{padding:11px 12px;border-bottom:1px solid #EEF3F0}
+.tabela td.r,.tabela th.r{text-align:right}
+.tabela tbody tr.clic{cursor:pointer}
+.tabela tbody tr.clic:hover{background:var(--menta)}
+.tabela tbody tr.sel{background:#FBF5DF}
+.tabela tr.grupo td{background:var(--verde-900);color:#fff;font-weight:600;font-size:12px;letter-spacing:.4px}
+
+/* ---------- Painel lateral ---------- */
+.painel{position:fixed;top:0;right:-560px;width:540px;max-width:96vw;height:100vh;background:#fff;z-index:80;box-shadow:-10px 0 40px rgba(1,38,30,.18);transition:right .35s ease;display:flex;flex-direction:column}
+.painel.aberto{right:0}
+.painel-topo{background:var(--verde-900);color:#fff;padding:22px 24px}
+.painel-topo h3{font-size:19px;font-weight:700;margin-top:4px}
+.painel-corpo{padding:20px 24px;overflow-y:auto;flex:1}
+.painel-corpo h4{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--verde-700);margin:18px 0 8px}
+.fechar{position:absolute;right:18px;top:18px;background:rgba(255,255,255,.12);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px}
+.veu{position:fixed;inset:0;background:rgba(1,38,30,.35);z-index:70;display:none}
+.veu.on{display:block}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini div{background:var(--menta);border-radius:12px;padding:10px 12px}
+.mini span{font-size:11px;color:var(--muted);display:block}
+.mini b{font-size:16px;color:var(--verde-900)}
+.agente{border:1px solid #E7D7B9;background:var(--creme);border-radius:14px;padding:14px 16px;font-size:12.5px}
+.agente .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.agente .cab b{color:var(--ouro-escuro);font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+.agente ul{margin:8px 0 0 16px}
+.campo{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.campo label{font-size:11.5px;font-weight:600;color:var(--verde-700)}
+.campo input,.campo select,.campo textarea{font-family:inherit;font-size:13px;padding:9px 12px;border:1px solid var(--linha);border-radius:10px;outline:0;background:#fff}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--ouro)}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Kanban ---------- */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.coluna{background:#EEF3F0;border-radius:var(--raio);padding:14px;min-height:300px}
+.coluna h4{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--verde-700);display:flex;justify-content:space-between;margin-bottom:12px}
+.tarefa{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;border-left:4px solid var(--verde-700);box-shadow:0 2px 8px rgba(1,38,30,.06)}
+.tarefa.nova{border-left-color:var(--ouro);animation:pulso 1.6s ease 2}
+@keyframes pulso{50%{box-shadow:0 0 0 6px rgba(187,137,64,.25)}}
+.tarefa h5{font-size:13px;font-weight:600;color:var(--verde-900)}
+.tarefa .meta{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.tarefa .origem{font-size:10.5px;margin-top:8px;color:var(--ouro-escuro);font-weight:600}
+.tarefa .acoes{margin-top:10px;display:flex;gap:6px}
+@media(max-width:900px){.kanban{grid-template-columns:1fr}}
+
+/* ---------- Diversos ---------- */
+.log li{list-style:none;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #EEF3F0;font-size:12.5px}
+.log li time{color:var(--muted);font-size:11.5px}
+.log li b{color:var(--verde-900)}
+.faixa{background:var(--verde-900);color:#fff;border-radius:var(--raio);padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.faixa p{font-size:17px;font-weight:300;max-width:780px}
+.faixa b{color:var(--ouro);font-weight:600}
+.cab-mod{background:linear-gradient(110deg,var(--verde-900),var(--verde-700));color:#fff;border-radius:24px;padding:30px 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.cab-mod h1{font-size:30px;font-weight:700}
+.cab-mod p{font-weight:300;opacity:.9;max-width:680px;margin-top:6px}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filtros select{font-family:inherit;font-size:12.5px;padding:8px 14px;border-radius:50px;border:1px solid var(--linha);background:#fff}
+.versao{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--linha);border-radius:14px;margin-bottom:10px;background:#fff}
+.versao.sel{border-color:var(--ouro);background:var(--creme)}
+.versao .v{font-weight:700;color:var(--verde-900);font-size:15px;min-width:36px}
+.macro{display:flex;flex-direction:column;gap:8px}
+.macro .n{font-size:34px;font-weight:700;color:var(--ouro);line-height:1}
+.macro h3{font-size:15px;color:var(--verde-900)}
+.macro .resp{font-size:12px;color:var(--verde-700);font-weight:500}
+.macro .sist{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:10.5px;padding:2px 9px;border-radius:50px;background:#EEF3F0;color:var(--verde-700);font-weight:500}
+.legenda{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.aviso{font-size:11.5px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:var(--verde-900);color:#fff;padding:12px 22px;border-radius:50px;font-size:13px;z-index:99;transition:.35s;opacity:0;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.toast b{color:var(--ouro)}
+footer{background:var(--verde-900);color:rgba(255,255,255,.75);margin-top:50px}
+footer .in{max-width:1320px;margin:0 auto;padding:26px 28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}
+/* ---------- Alternador e rede ---------- */
+.alterna{display:inline-flex;background:#E6EEE9;border-radius:50px;padding:4px;gap:2px}
+.alterna button{border:0;background:transparent;padding:7px 16px;border-radius:50px;font-size:12.5px;font-weight:600;color:var(--verde-700);display:flex;align-items:center;gap:7px;transition:.25s}
+.alterna button.on{background:var(--verde-900);color:#fff;box-shadow:0 4px 14px rgba(1,38,30,.25)}
+.rede-wrap{position:relative;height:580px;border-radius:26px;overflow:hidden;
+  background:radial-gradient(700px 420px at 50% 50%, rgba(49,69,57,.75), transparent 70%),
+             radial-gradient(500px 300px at 92% 105%, rgba(187,137,64,.35), transparent 70%),
+             radial-gradient(420px 260px at 4% -6%, rgba(79,179,122,.18), transparent 70%),#01261E;
+  box-shadow:0 18px 50px rgba(1,38,30,.25), inset 0 0 0 1px rgba(255,255,255,.06)}
+.rede-wrap canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.rede-wrap canvas.arrastando{cursor:grabbing}
+.rede-hint{position:absolute;left:24px;top:20px;color:rgba(255,255,255,.6);font-size:11.5px;line-height:1.6;pointer-events:none}
+.rede-hint b{color:#fff;font-size:13px;font-weight:600}
+.rede-stats{position:absolute;right:24px;top:20px;display:flex;gap:18px;pointer-events:none}
+.rede-stats div{text-align:right;color:rgba(255,255,255,.6);font-size:10.5px;letter-spacing:1px;text-transform:uppercase}
+.rede-stats b{display:block;color:#fff;font-size:22px;letter-spacing:0;font-weight:700}
+.rede-leg{position:absolute;left:24px;bottom:18px;display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:rgba(255,255,255,.7);pointer-events:none}
+.rede-leg span{display:flex;align-items:center;gap:6px}
+.rede-leg i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.rede-leg i.pulso{width:8px;height:8px;background:#F2C77B;box-shadow:0 0 8px 2px rgba(242,199,123,.8)}
+.rede-tip{position:absolute;width:290px;background:rgba(1,30,24,.86);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px;color:#fff;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;font-size:12px;z-index:3}
+.rede-tip.on{opacity:1;transform:none}
+.rede-tip h4{font-size:15px;font-weight:700;margin:6px 0 4px}
+.rede-tip p{color:rgba(255,255,255,.72);margin-bottom:8px}
+.rede-tip .cx{border-top:1px solid rgba(255,255,255,.12);padding-top:8px;display:flex;flex-direction:column;gap:5px}
+.rede-tip .cx div{display:flex;gap:6px;color:rgba(255,255,255,.85)}
+.rede-tip .cx em{font-style:normal;color:#F2C77B;font-weight:600;white-space:nowrap}
+.rede-tip .acao{margin-top:10px;font-size:11px;color:#F2C77B;font-weight:600}
+@media(max-width:700px){.rede-wrap{height:520px}.rede-stats{display:none}.rede-leg{font-size:10px;gap:10px}}
+/* ---------- Planejamento ---------- */
+.subtabs{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.subtabs button{border:1px solid var(--linha);background:#fff;border-radius:50px;padding:8px 16px;font-size:12.5px;font-weight:600;color:var(--verde-700)}
+.subtabs button small{font-weight:400;color:var(--muted);margin-left:4px}
+.subtabs button.on{background:var(--verde-900);color:#fff;border-color:var(--verde-900)}
+.subtabs button.on small{color:rgba(255,255,255,.7)}
+.alterna.escuro{background:rgba(255,255,255,.1)}
+.alterna.escuro button{color:rgba(255,255,255,.8)}
+.alterna.escuro button.on{background:#fff;color:var(--verde-900)}
+.alterna button small{font-weight:400;opacity:.75;font-size:10.5px}
+.card-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-cab h3{font-size:15px;color:var(--verde-900)}
+.leg2{display:flex;gap:12px;align-items:center;font-size:11.5px;color:var(--muted)}
+.leg2 span{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw-a{background:#2E7D4F}.sw-b{background:#BB8940}
+.barra-l{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;align-items:center;padding:7px 0}
+.bl-rot{font-size:12.5px;color:var(--texto)}
+.bl-trilha{display:flex;flex-direction:column;gap:2px}
+.bl-trilha i{display:block;height:10px;border-radius:0 4px 4px 0;min-width:2px;transition:width .4s ease;cursor:default}
+.bl-trilha i.bl-a{background:#2E7D4F}.bl-trilha i.bl-b{background:#BB8940}
+.bl-trilha i:hover{filter:brightness(1.12)}
+.bl-val{font-size:12.5px;font-weight:600;text-align:right;color:var(--texto)}
+.bl-val small{display:block;font-size:11px;font-weight:600}
+.colunas{display:flex;align-items:flex-end;gap:2px;height:210px;padding-top:18px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col i{display:block;width:72%;background:#2E7D4F;border-radius:4px 4px 0 0;transition:height .4s ease}
+.col:hover i{filter:brightness(1.15)}
+.col-r{font-size:10.5px;color:var(--muted);margin-top:6px;height:14px}
+.col-v{font-size:10.5px;font-weight:600;color:var(--texto);height:14px;margin-bottom:2px}
+.memorial{margin-left:18px;font-size:12px;color:var(--texto);display:flex;flex-direction:column;gap:8px}
+.memorial b{color:var(--verde-900)}
+.viz-tip{position:fixed;z-index:120;pointer-events:none;opacity:0;background:var(--verde-900);color:#fff;border-radius:10px;padding:8px 12px;font-size:11.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .12s}
+.viz-tip b{display:block;margin-bottom:2px;color:var(--ouro)}
+.nav-grupo{position:relative}
+.nav-grupo .sub{position:absolute;top:100%;left:0;padding-top:10px;display:none;z-index:60}
+.nav-grupo:hover .sub{display:block}
+.sub-in{background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(1,38,30,.25);padding:8px;min-width:280px}
+.nav .sub a{display:block;color:var(--verde-900);opacity:1;padding:10px 14px;border-radius:12px;white-space:normal}
+.nav .sub a small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.nav .sub a:hover{background:var(--menta)}
+.nav .sub a.ativo{background:var(--creme)}
+@media(max-width:900px){.barra-l{grid-template-columns:100px 1fr 110px}}
+.vazio{font-size:12px;color:var(--muted);text-align:center;padding:24px 8px;border:1px dashed #C9D6CF;border-radius:12px}
+</style>
+</head>
+<body>
+
+<!-- ================= TOPO ================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" onclick="ir('inicio')">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg>
+      </div>
+      <div class="brand-txt"><b>Seeds Hub</b><span>Home for Unified Business Information</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a data-v="inicio">Início</a>
+      <div class="nav-grupo"><a data-v="plansem" data-g="plan">Planejamento ▾</a><div class="sub"><div class="sub-in"><a data-v="plansem">Planejamento de Sementes<small>Produção · volume por cultivar, fazenda e indústria</small></a><a data-v="planorc">Planejamento Orçamentário<small>Custos · orçamento da safra e premissas</small></a></div></div></div>
+      <a data-v="pdca">PDCA</a>
+      <a data-v="tasks">Tasks</a>
+      <a data-v="mapa">Mapa da área</a>
+      <a data-v="governanca">Governança</a>
+    </nav>
+    <div class="top-dir">
+      <span class="selo-proto">Protótipo</span>
+      <div class="busca">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input placeholder="Buscar app, CC, tarefa…" id="busca">
+      </div>
+      <div class="user"><div class="avatar">ER</div><div><b>Eduardo Reis</b><br><span style="opacity:.7">Custos e Despesas</span></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= INÍCIO ================= -->
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <span class="eyebrow">Administração de Produção de Sementes</span>
+    <h1 style="margin-top:12px">Informação validada, no formato certo, a tempo da decisão.</h1>
+    <p class="sub">Um acesso único aos apps da área, conectando planejamento, orçamento, despesas, investimentos e ações.</p>
+    <div class="acoes">
+      <button class="btn btn-ouro" onclick="ir('pdca')">Analisar o fechamento</button>
+      <button class="btn btn-claro" onclick="document.getElementById('ciclo').scrollIntoView({behavior:'smooth'})">Ver o ciclo do piloto</button>
+    </div>
+    <div class="hero-ciclo">
+      <h4>Ciclo de gestão · Nov/26</h4>
+      <ul id="heroCiclo"></ul>
+    </div>
+  </div>
+
+  <div class="sec-titulo">
+    <div><span class="eyebrow">Piloto Custos e Despesas</span><h2>Visão do fechamento</h2></div>
+    <p>Safra 26/27 · referência mensal · CCs candidatos 0226 e 0540. <b>Dados fictícios para demonstração.</b></p>
+  </div>
+  <div class="grid g4" id="kpis"></div>
+
+  <div class="sec-titulo">
+    <div><span class="eyebrow">Apps conectados</span><h2>Seus apps</h2></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna" role="tablist">
+        <button id="mRede" class="on" onclick="modoApps('rede')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6 7l4 3M18 7l-4 3M7 18l3-4M17 18l-3-4"/></svg>Rede</button>
+        <button id="mCards" onclick="modoApps('cards')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Cards</button>
+      </div>
+      <div class="legenda" id="legCards" style="display:none">
+        <span class="tag t-existe">Existe hoje</span><span class="tag t-dev">Em desenvolvimento</span>
+        <span class="tag t-proposto">Proposto</span><span class="tag t-depende">Depende de TI</span>
+      </div>
+    </div>
+  </div>
+  <div class="rede-wrap" id="redeWrap">
+    <canvas id="rede"></canvas>
+    <div class="rede-hint"><b>Rede de informação do Hub</b><br>Passe o mouse para ver as conexões · arraste as bolhas · clique para abrir</div>
+    <div class="rede-stats" id="redeStats"></div>
+    <div class="rede-leg">
+      <span><i style="background:#4FB37A"></i>Existe hoje</span>
+      <span><i style="background:#E9F2EC"></i>Em desenvolvimento</span>
+      <span><i style="background:transparent;border:1.5px dashed #BB8940"></i>Proposto</span>
+      <span><i style="background:#7E9189;width:7px;height:7px"></i>Sistema de registro</span>
+      <span><i style="background:transparent;border:1.3px dashed rgba(233,242,236,.6);width:18px;border-radius:8px"></i>Módulos no mesmo app hoje</span>
+      <span><i class="pulso"></i>Informação em trânsito</span>
+    </div>
+    <div class="rede-tip" id="redeTip"></div>
+  </div>
+  <div class="grid g4" id="apps" style="display:none"></div>
+
+  <div class="sec-titulo" id="ciclo">
+    <div><span class="eyebrow">Como a informação circula</span><h2>O ciclo do piloto</h2></div>
+    <p>Dois momentos de um mesmo ciclo: planejar e, depois, acompanhar e agir. Cada passo tem dono, versão e registro.</p>
+  </div>
+  <div class="card"><div class="fluxo" id="fluxo"></div></div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:16px;color:var(--verde-900)">Ações em aberto</h3><button class="btn btn-linha btn-sm" onclick="ir('tasks')">Abrir Tasks</button></div>
+      <div id="acoesHome" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:16px;color:var(--verde-900)">Rastreabilidade</h3><span class="chip">Registro de eventos do Hub</span></div>
+      <ul class="log" id="logHome" style="margin-top:6px"></ul>
+    </div>
+  </div>
+
+  <div class="faixa" style="margin-top:22px">
+    <p>Cada frente responde pelas suas regras. <b>O Hub faz a versão validada chegar à próxima frente</b>, e conecta indicador, decisão, ação, responsável, prazo e status.</p>
+    <button class="btn btn-claro" onclick="ir('governanca')">Ver governança dos dados</button>
+  </div>
+</section>
+
+<!-- ================= PLANEJAMENTO DE SEMENTES ================= -->
+<section class="view" id="v-plansem">
+  <div class="subtabs"><button data-go="plansem">Planejamento de Sementes <small>Produção</small></button><button data-go="planorc">Planejamento Orçamentário <small>Custos</small></button><span class="chip">Mesmo app hoje</span></div>
+  <div class="cab-mod">
+    <div><span class="eyebrow">Planejar · Produção</span><h1>Planejamento de Sementes</h1>
+      <p>Cenários de produção da safra: área, produtividade e volume por cultivar, fazenda e indústria. Cada revisão gera uma nova versão.</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna escuro un-toggle"><button data-un="sc">Sacas <small>200 mil sementes</small></button><button data-un="bg">BG <small>big bag · 25 sacas</small></button></div>
+      <a class="btn btn-claro btn-sm" id="lnkPlanSem" target="_blank" rel="noopener">Abrir app ↗</a>
+    </div>
+  </div>
+  <div class="filtros" style="margin-top:16px">
+    <select><option>Safra 26/27 · soja</option></select>
+    <select id="selVerSem"></select>
+    <span class="legenda" id="cmpSem"></span>
+  </div>
+  <div class="grid g4" style="margin-top:14px" id="kpisSem"></div>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;margin-top:16px;align-items:start">
+    <div class="card"><div class="card-cab"><h3>Volume por cultivar</h3><div class="leg2" id="legCult"></div></div><div id="gCult"></div></div>
+    <div class="card"><div class="card-cab"><h3>Versões de cenário</h3></div><div id="versoesSem"></div>
+      <button class="btn btn-verde" style="width:100%;justify-content:center;margin-top:6px" id="btnPublicar"></button>
+      <p class="aviso">O Planejamento de Sementes disponibiliza a versão. O Orçamento decide se incorpora.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Volume por fazenda</h3></div><div id="gFaz"></div></div>
+    <div class="card"><div class="card-cab"><h3>Volume por indústria</h3><span class="chip">UBS próprias e parceiros</span></div><div id="gInd"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-cab"><h3>Detalhe da versão</h3><span class="aviso" style="margin:0" id="detNota"></span></div>
+    <table class="tabela"><thead><tr><th>Cultivar</th><th>Fazenda</th><th>Indústria</th><th class="r">Área (ha)</th><th class="r" id="thProd"></th><th class="r" id="thVol"></th><th class="r">Δ vs. Orçamento</th></tr></thead><tbody id="tSem"></tbody></table>
+    <p class="aviso">Dados fictícios. Conversão: 1 BG (big bag) = 25 sacas de 200 mil sementes = 5 milhões de sementes. Unidade válida para soja; outras culturas a validar.</p>
+  </div>
+</section>
+
+<!-- ================= PLANEJAMENTO ORÇAMENTÁRIO ================= -->
+<section class="view" id="v-planorc">
+  <div class="subtabs"><button data-go="plansem">Planejamento de Sementes <small>Produção</small></button><button data-go="planorc">Planejamento Orçamentário <small>Custos</small></button><span class="chip">Mesmo app hoje</span></div>
+  <div class="cab-mod">
+    <div><span class="eyebrow">Planejar · Custos</span><h1>Planejamento Orçamentário</h1>
+      <p>O orçamento da safra a partir da versão de produção incorporada: custos variáveis pelo volume, custos fixos e distribuição mensal.</p></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="alterna escuro un-toggle"><button data-un="sc">Sacas</button><button data-un="bg">BG</button></div>
+      <a class="btn btn-ouro btn-sm" id="lnkPlanOrc" target="_blank" rel="noopener">Abrir app de Orçamento Operacional ↗</a>
+    </div>
+  </div>
+  <div class="filtros" style="margin-top:16px">
+    <select><option>Safra 26/27</option></select>
+    <select id="selVerOrc"></select>
+    <span class="legenda" id="cmpOrc"></span>
+  </div>
+  <div class="grid g4" style="margin-top:14px" id="kpisOrc"></div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Orçamento por linha de custo</h3><span class="chip">R$ mil · safra</span></div>
+      <table class="tabela"><thead><tr><th>Linha</th><th>Tipo</th><th class="r" id="thPrem"></th><th class="r" id="thOrcA"></th><th class="r" id="thOrcB"></th><th class="r">Variação</th></tr></thead><tbody id="tOrc"></tbody></table>
+    </div>
+    <div class="card"><div class="card-cab"><h3>Impacto da revisão</h3></div><div id="impacto"></div>
+      <button class="btn btn-verde" style="margin-top:14px;width:100%;justify-content:center" id="btnIncorporar">Incorporar versão ao Orçamento</button>
+      <p class="aviso">Ação registrada no log com versão, responsável e data.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
+    <div class="card"><div class="card-cab"><h3>Distribuição mensal do orçamento</h3><span class="chip" id="chipMes"></span></div><div id="gMes"></div></div>
+    <div class="card"><div class="card-cab"><h3>Memorial de cálculo</h3><span class="tag t-validado">Governança</span></div>
+      <ol class="memorial" id="memorial"></ol></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900)">CAPEX · cronograma de desembolsos</h3>
+    <p class="aviso" style="margin:2px 0 10px">Fonte de referência: BI corporativo de CAPEX e ordens de investimento no SAP. Indicador próprio, separado das despesas.</p>
+    <table class="tabela"><thead><tr><th>Investimento</th><th>Ordem</th><th>Mês previsto</th><th class="r">Previsto (R$ mil)</th><th class="r">Desembolsado (R$ mil)</th><th>Status</th></tr></thead><tbody id="capex"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= PDCA ================= -->
+<section class="view" id="v-pdca">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Acompanhar e agir</span><h1>PDCA · Despesas do fechamento</h1>
+      <p>Realizado contra a referência orçamentária e projeção de fechamento. Clique em uma linha para analisar o desvio e registrar uma decisão.</p></div>
+    <div class="filtros">
+      <select><option>Safra 26/27</option></select>
+      <select><option>Fechamento · Nov/26</option></select>
+      <select id="fCC" onchange="renderPDCA()"><option value="">Todos os CCs</option><option>0226</option><option>0540</option></select>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:18px" id="kpisPdca"></div>
+  <div class="card" style="margin-top:16px;padding:8px 8px 14px">
+    <table class="tabela"><thead><tr><th>Conta</th><th class="r">Orçado acum.</th><th class="r">Realizado acum.</th><th class="r">Desvio</th><th class="r">Desvio %</th><th class="r">Projeção fech.</th><th class="r">Orçado ano</th><th>Ação</th></tr></thead><tbody id="tPdca"></tbody></table>
+    <p class="aviso" style="padding:0 12px">Valores em R$ mil, fictícios. Abastecimento a definir com a TI: arquivo controlado, integração com o SAC ou visão tratada no Data Lake.</p>
+  </div>
+</section>
+
+<!-- ================= TASKS ================= -->
+<section class="view" id="v-tasks">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Tasks of Seeds Production</span><h1>Ações da área</h1>
+      <p>Decisões registradas no Hub viram tarefas com responsável e prazo. O status volta ao portal e ao indicador de origem.</p></div>
+    <div style="display:flex;gap:10px"><a class="btn btn-claro" id="lnkTasks" target="_blank" rel="noopener">Abrir app Tasks ↗</a></div>
+  </div>
+  <div class="kanban" style="margin-top:18px">
+    <div class="coluna"><h4>A fazer <span id="cA"></span></h4><div id="kA"></div></div>
+    <div class="coluna"><h4>Em andamento <span id="cB"></span></h4><div id="kB"></div></div>
+    <div class="coluna"><h4>Concluído <span id="cC"></span></h4><div id="kC"></div></div>
+  </div>
+</section>
+
+<!-- ================= MAPA ================= -->
+<section class="view" id="v-mapa">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Diagnóstico · em validação</span><h1>Mapa preliminar da área</h1>
+      <p>Seis macroprocessos para orientar as conversas com as frentes e identificar fluxos reais de informação. O piloto começa em Orçamento, Custos e Investimentos.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px" id="macros"></div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900);margin-bottom:6px">Conexões entre frentes · a validar</h3>
+    <table class="tabela"><thead><tr><th>Fonte</th><th>Responsável</th><th>Informação entregue</th><th>Destino</th><th>Decisão apoiada</th><th>Situação</th></tr></thead><tbody id="conexoes"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= GOVERNANÇA ================= -->
+<section class="view" id="v-governanca">
+  <div class="cab-mod">
+    <div><span class="eyebrow">Arquitetura e governança</span><h1>Onde cada informação nasce</h1>
+      <p>Para cada dado: onde nasce, quem altera, quem valida e qual versão fica disponível às demais frentes. Os sistemas corporativos seguem como referência dos seus registros.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <table class="tabela"><thead><tr><th>Informação</th><th>Onde nasce</th><th>Quem altera</th><th>Quem valida</th><th>Versão disponível</th><th>Situação</th></tr></thead><tbody id="gov"></tbody></table>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><span class="eyebrow">Camada semântica</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Termos comuns</h3><p style="font-size:12.5px;color:var(--muted)">Define termos de negócio, fontes, versões e responsáveis. "Orçado" no PDCA é sempre a versão que o Orçamento incorporou.</p></div>
+    <div class="card"><span class="eyebrow">Harness do agente</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Limites e aprovação</h3><p style="font-size:12.5px;color:var(--muted)">O agente só lê fontes autorizadas e não cria tarefas sozinho. A pessoa responsável valida a interpretação e confirma a ação.</p></div>
+    <div class="card"><span class="eyebrow">Observabilidade</span><h3 style="font-size:15px;color:var(--verde-900);margin:6px 0">Tudo registrado</h3><p style="font-size:12.5px;color:var(--muted)">Consultas, fontes, resultados e correções ficam no log, para medir tempo de revisão, qualidade factual e custo por análise validada.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:15px;color:var(--verde-900)">Decisões pendentes com a TI</h3>
+    <div class="grid g3" style="margin-top:10px" id="pendTI"></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="in">
+  <div><b style="color:#fff">Seeds Hub</b> · Administração de Produção de Sementes · SLC Sementes<br>Protótipo para o programa Ideias&amp;Resultados. Dados fictícios.</div>
+  <div>Ponto focal: Eduardo Reis · Custos e Despesas</div>
+</div></footer>
+
+<!-- ================= PAINEL DESVIO ================= -->
+<div class="veu" id="veu" onclick="fecharPainel()"></div>
+<aside class="painel" id="painel">
+  <div class="painel-topo"><button class="fechar" onclick="fecharPainel()">×</button>
+    <span class="eyebrow" id="pCC"></span><h3 id="pTit"></h3></div>
+  <div class="painel-corpo" id="pCorpo"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIGURAÇÃO DOS APPS ============
+   Cole aqui as URLs publicadas dos apps. Vazio = "URL a configurar". */
+const APPS_URL = {
+  planejamento: "https://orcamento-sementes-operacional.frizzycicada.chatgpt.site/#premissas",
+  pdca: "",
+  tasks: "",
+  capex: ""
+};
+
+/* ============ DADOS FICTÍCIOS ============ */
+const fmt = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = v => (v>0?'+':'')+fmt(v)+'%';
+
+const PDCA = [
+  {id:1,cc:'0226',conta:'Manutenção de máquinas e equipamentos',orc:180.00,real:236.40,proj:284.60,ano:220.00,capex:'c1'},
+  {id:2,cc:'0226',conta:'Combustíveis e lubrificantes',orc:95.00,real:91.20,proj:112.30,ano:116.00},
+  {id:3,cc:'0226',conta:'Serviços de terceiros',orc:140.00,real:152.80,proj:181.50,ano:170.00},
+  {id:4,cc:'0226',conta:'Materiais de beneficiamento',orc:210.00,real:198.50,proj:241.00,ano:255.00},
+  {id:5,cc:'0540',conta:'Energia elétrica · UBS',orc:120.00,real:131.70,proj:160.40,ano:146.00},
+  {id:6,cc:'0540',conta:'Mão de obra temporária',orc:160.00,real:149.30,proj:181.20,ano:195.00},
+  {id:7,cc:'0540',conta:'Fretes internos',orc:75.00,real:88.90,proj:107.10,ano:91.00}
+];
+const CAPEX = [
+  {id:'c1',nome:'Reforma do secador · UBS 1',ordem:'OI-410023',mes:'Out/26',prev:350.00,desemb:120.00,status:'Atrasado · entrega prevista Jan/27'},
+  {id:'c2',nome:'Nova linha de tratamento (TSI)',ordem:'OI-410031',mes:'Dez/26',prev:480.00,desemb:0.00,status:'No prazo'},
+  {id:'c3',nome:'Balança rodoviária · UBS 2',ordem:'OI-410040',mes:'Set/26',prev:95.00,desemb:95.00,status:'Concluído'}
+];
+const VERSOES = [
+  {v:'v1',nome:'Cenário base',data:'12/08/2026',autor:'Coord. de Campo',desc:'Plano inicial da safra 26/27.'},
+  {v:'v2',nome:'Revisão forecast',data:'18/09/2026',autor:'Coord. Administrativa',desc:'Área +4% após contratação de cooperados.'},
+  {v:'v3',nome:'Revisão de volume por cultivar',data:'21/11/2026',autor:'Coord. de Campo',desc:'Cultivar B −22% por janela de plantio; Cultivar E +10%.'}
+];
+// Linhas de produção · área (ha) e produtividade (sacas de 200 mil sementes/ha) · dados fictícios
+const PRODUCAO = [
+  {cult:'Cultivar A',faz:'Fazenda 1',ind:'UBS 1',area:820,prod:38},
+  {cult:'Cultivar A',faz:'Fazenda 2',ind:'UBS 1',area:540,prod:37},
+  {cult:'Cultivar B',faz:'Fazenda 1',ind:'UBS 1',area:760,prod:36},
+  {cult:'Cultivar B',faz:'Fazenda 3',ind:'UBS 2',area:480,prod:35},
+  {cult:'Cultivar C',faz:'Fazenda 2',ind:'UBS 1',area:600,prod:40},
+  {cult:'Cultivar C',faz:'Fazenda 4',ind:'UBS 2',area:520,prod:39},
+  {cult:'Cultivar D',faz:'Fazenda 3',ind:'UBS 2',area:450,prod:34},
+  {cult:'Cultivar D',faz:'Fazenda 4',ind:'Parceiro de beneficiamento',area:380,prod:33},
+  {cult:'Cultivar E',faz:'Fazenda 1',ind:'Parceiro de beneficiamento',area:300,prod:41},
+  {cult:'Cultivar E',faz:'Fazenda 3',ind:'UBS 2',area:350,prod:40}
+];
+function areaVersao(r,v){ let a=r.area; if(v!=='v1') a*=1.04; if(v==='v3'){ if(r.cult==='Cultivar B') a*=0.78; if(r.cult==='Cultivar E') a*=1.10; } return a; }
+function linhasVersao(v){ return PRODUCAO.map(r=>{const area=areaVersao(r,v); return {...r,area,sc:area*r.prod};}); }
+// Premissas de custo · variáveis em R$/saca, fixos em R$ mil por safra · hipóteses
+const CUSTOS = [
+  {l:'Beneficiamento e classificação',tipo:'var',v:6.20},
+  {l:'Insumos de TSI',tipo:'var',v:5.80},
+  {l:'Embalagens',tipo:'var',v:2.40},
+  {l:'Mão de obra temporária',tipo:'var',v:1.90},
+  {l:'Fretes internos',tipo:'var',v:1.10},
+  {l:'Energia elétrica · UBS',tipo:'var',v:1.00},
+  {l:'Mão de obra fixa',tipo:'fix',v:640.00},
+  {l:'Manutenção de máquinas',tipo:'fix',v:220.00},
+  {l:'Serviços de terceiros',tipo:'fix',v:170.00},
+  {l:'Combustíveis e lubrificantes',tipo:'fix',v:116.00}
+];
+const MESES = ['Jul/26','Ago/26','Set/26','Out/26','Nov/26','Dez/26','Jan/27','Fev/27','Mar/27','Abr/27','Mai/27','Jun/27'];
+const PESO_VAR = [0.02,0.02,0.03,0.04,0.05,0.06,0.08,0.14,0.18,0.18,0.12,0.08]; // sazonalidade do beneficiamento · hipótese
+let state = {
+  versaoSel:'v2', versaoOrc:'v2', versaoSem:'v3', publicadas:new Set(['v1','v2']), un:'sc',
+  tarefas:[
+    {id:101,tit:'Revisar rateio de energia entre UBS',resp:'Valmir Neto',prazo:'10/12/2026',col:'B',origem:'PDCA · CC 0540 · Out/26'},
+    {id:102,tit:'Conciliar extração do SAC com fechamento',resp:'Eduardo Reis',prazo:'16/12/2026',col:'A',origem:'PDCA · rotina mensal'},
+    {id:103,tit:'Validar frequência de revisões de CAPEX',resp:'Eduardo Reis',prazo:'05/12/2026',col:'C',origem:'Piloto · premissa de estimativa'}
+  ],
+  log:[
+    {t:'21/11 14:32',m:'<b>Planejamento</b> criou a versão v3 · Revisão de volume por cultivar'},
+    {t:'02/12 09:10',m:'<b>PDCA</b> carregou o fechamento de Nov/26 · fonte: extração SAC (arquivo controlado)'},
+    {t:'02/12 09:12',m:'<b>Hub</b> conciliou o realizado com o total de referência · diferença R$ 0,00 mil'}
+  ],
+  decididos:{}
+};
+
+/* ============ NAVEGAÇÃO ============ */
+function ir(v){ location.hash = v; }
+function mostrar(){
+  const v = (location.hash||'#inicio').slice(1);
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('ativa', s.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('ativo', a.dataset.g ? v.startsWith('plan') : a.dataset.v===v));
+  document.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('on', b.dataset.go===v));
+  if(!document.getElementById('v-'+v)){ ir('inicio'); }
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>ir(a.dataset.v));
+window.addEventListener('hashchange',mostrar);
+
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200);}
+function agora(){const d=new Date();return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function registrar(m){state.log.unshift({t:agora(),m});renderLog();}
+
+/* ============ ÍCONES ============ */
+const IC = {
+  plan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20h18"/><path d="M6 16V9"/><path d="M11 16V5"/><path d="M16 16v-5"/><path d="M20 16V8"/></svg>',
+  pdca:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><path d="M8 12l3 3 5-6"/></svg>',
+  tasks:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+  capex:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/></svg>',
+  dre:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>',
+  ia:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><path d="M10 12h4"/></svg>',
+  caixa:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'
+};
+
+/* ============ RENDER: INÍCIO ============ */
+function totais(cc){
+  const r = PDCA.filter(x=>!cc||x.cc===cc);
+  const o=r.reduce((a,x)=>a+x.orc,0), re=r.reduce((a,x)=>a+x.real,0), p=r.reduce((a,x)=>a+x.proj,0), an=r.reduce((a,x)=>a+x.ano,0);
+  return {o,re,p,an,d:re-o,dp:(re-o)/o*100};
+}
+function kpiCards(cc){
+  const t=totais(cc);
+  const cp=CAPEX.reduce((a,x)=>a+x.prev,0), cd=CAPEX.reduce((a,x)=>a+x.desemb,0);
+  const abertas=state.tarefas.filter(x=>x.col!=='C').length;
+  return `
+  <div class="card kpi"><div class="rot">Despesas realizadas · acumulado</div><div class="val num">R$ ${fmt(t.re)} mil</div>
+    <div class="det">Orçado R$ ${fmt(t.o)} mil · <span class="${t.d>0?'delta-up':'delta-down'}">${pct(t.dp)}</span></div>
+    <div class="barra"><i style="width:${Math.min(100,t.re/t.o*100)}%;background:${t.d>0?'var(--risco)':'var(--ok)'}"></i></div></div>
+  <div class="card kpi"><div class="rot">Projeção de fechamento · ano</div><div class="val num">R$ ${fmt(t.p)} mil</div>
+    <div class="det">Orçado ano R$ ${fmt(t.an)} mil · <span class="${t.p>t.an?'delta-up':'delta-down'}">${pct((t.p-t.an)/t.an*100)}</span></div>
+    <div class="barra"><i style="width:${Math.min(100,t.p/t.an*100)}%;background:var(--ouro)"></i></div></div>
+  <div class="card kpi"><div class="rot">CAPEX · desembolso vs. cronograma</div><div class="val num">R$ ${fmt(cd)} mil</div>
+    <div class="det">Previsto R$ ${fmt(cp)} mil · ${fmt(cd/cp*100)}% executado</div>
+    <div class="barra"><i style="width:${cd/cp*100}%;background:var(--verde-700)"></i></div></div>
+  <div class="card kpi"><div class="rot">Ações em aberto</div><div class="val num">${abertas}</div>
+    <div class="det">${state.tarefas.filter(x=>x.col==='C').length} concluídas no ciclo</div>
+    <div class="barra"><i style="width:${abertas/state.tarefas.length*100}%;background:var(--info)"></i></div></div>`;
+}
+const APPS = [
+  {k:'planejamento',nome:'Planejamento de Sementes e Orçamentário',d:'Um app com dois módulos: cenários de produção e versões orçamentárias, com premissas registradas.',ic:IC.plan,tag:['t-dev','Em desenvolvimento'],ia:'ChatGPT',view:'plansem'},
+  {k:'pdca',nome:'PDCA de Despesas',d:'Orçado × realizado, desvios e projeção de fechamento por CC.',ic:IC.pdca,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'pdca'},
+  {k:'tasks',nome:'Tasks of Seeds Production',d:'Ações com responsável, prazo e status ligados à decisão de origem.',ic:IC.tasks,tag:['t-dev','Em desenvolvimento'],ia:'Claude',view:'tasks'},
+  {k:'capex',nome:'CAPEX',d:'Investimentos e cronograma de desembolsos. Referência: BI corporativo e SAP.',ic:IC.capex,tag:['t-existe','BI existe hoje'],view:'planorc'},
+  {k:'agente',nome:'Agente de desvios',d:'Reúne evidências e sugere hipóteses a verificar. A pessoa valida.',ic:IC.ia,tag:['t-proposto','Proposto'],view:'pdca'},
+  {k:'dre',nome:'DRE gerencial',d:'Projeção validada no PDCA subsidiando a linha de despesas, com versão e origem.',ic:IC.dre,tag:['t-proposto','Expansão'],futuro:1},
+  {k:'compras',nome:'Compras e Pagamentos',d:'Situação ponta a ponta da solicitação da fazenda ao pagamento.',ic:IC.caixa,tag:['t-proposto','Próxima frente'],futuro:1},
+  {k:'estoques',nome:'Estoques e Expedição',d:'Inventário de TSI, alocação de lotes e programação de tratamento.',ic:IC.caixa,tag:['t-proposto','Próxima frente'],futuro:1}
+];
+function renderApps(){
+  document.getElementById('apps').innerHTML = APPS.map(a=>`
+   <div class="card app ${a.futuro?'futuro':''}" ${a.view?`onclick="ir('${a.view}')"`:''}>
+     <div class="ico">${a.ic}</div><h3>${a.nome}</h3><p>${a.d}</p>
+     <div class="rodape"><span class="tag ${a.tag[0]}">${a.tag[1]}</span>${a.ia?`<span class="chip">GitHub · ${a.ia}</span>`:''}</div>
+   </div>`).join('');
+}
+const FLUXO = [
+  {f:'Planejar',t:'Cenário',d:'Planejamento de Sementes cria ou revisa a versão',ic:IC.plan},
+  {f:'Planejar',t:'Orçamento',d:'Incorpora a versão escolhida com premissas e impactos',ic:IC.dre},
+  {f:'Planejar',t:'CAPEX',d:'Disponibiliza investimentos e cronograma',ic:IC.capex},
+  {f:'Acompanhar',t:'PDCA',d:'Compara realizado com a referência e projeta o fechamento',ic:IC.pdca},
+  {f:'Agir',t:'Hub',d:'Consulta o desvio, cruza com CAPEX e registra a decisão',ic:IC.ia},
+  {f:'Agir',t:'Tasks',d:'Recebe a ação com dono e prazo e devolve o status',ic:IC.tasks}
+];
+function renderFluxo(){
+  document.getElementById('fluxo').innerHTML = FLUXO.map(p=>`<div class="passo"><span class="fase">${p.f}</span><div class="bolha">${p.ic}</div><h5>${p.t}</h5><p>${p.d}</p></div>`).join('');
+}
+function renderHeroCiclo(){
+  const decidiu = Object.keys(state.decididos).length>0;
+  const etapas=[
+    ['Cenário v3 criado no Planejamento',true],
+    [`Orçamento usando ${state.versaoOrc}`, state.versaoOrc==='v3'],
+    ['Fechamento Nov/26 carregado no PDCA',true],
+    ['Decisão sobre desvio registrada',decidiu],
+    ['Ação acompanhada no Tasks',decidiu]
+  ];
+  document.getElementById('heroCiclo').innerHTML = etapas.map((e,i)=>`<li><span class="pt ${e[1]?'ok':''}">${e[1]?'✓':i+1}</span>${e[0]}</li>`).join('');
+}
+function renderAcoesHome(){
+  const ab=state.tarefas.filter(x=>x.col!=='C');
+  document.getElementById('acoesHome').innerHTML = ab.length? ab.map(t=>`
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #EEF3F0">
+      <div><b style="font-size:13px;color:var(--verde-900)">${t.tit}</b><div style="font-size:11.5px;color:var(--muted)">${t.resp} · até ${t.prazo} · ${t.origem}</div></div>
+      <span class="tag ${t.col==='A'?'t-proposto':'t-validado'}">${t.col==='A'?'A fazer':'Em andamento'}</span>
+    </div>`).join('') : '<div class="vazio">Nenhuma ação em aberto.</div>';
+}
+function renderLog(){
+  document.getElementById('logHome').innerHTML = state.log.slice(0,6).map(l=>`<li><time>${l.t}</time><span>${l.m}</span></li>`).join('');
+}
+
+/* ============ RENDER: PLANEJAMENTO (DUAS TELAS) ============ */
+const UN = {sc:{nome:'sacas',curto:'sc',div:1},bg:{nome:'BG',curto:'BG',div:25}};
+const conv = sc => sc/UN[state.un].div;               // sacas -> unidade ativa
+const fmtVol = sc => fmt(conv(sc)/1000)+' mil '+UN[state.un].nome;
+function agrupa(linhas,chave){const m={};linhas.forEach(r=>{m[r[chave]]=(m[r[chave]]||0)+r.sc;});return m;}
+function setUn(u){ state.un=u; renderPlanSem(); renderPlanOrc(); }
+document.querySelectorAll('.un-toggle button').forEach(b=>b.onclick=()=>setUn(b.dataset.un));
+document.querySelectorAll('.subtabs button').forEach(b=>b.onclick=()=>ir(b.dataset.go));
+
+// barras horizontais: itens [{label,a,b?}] · a = série principal, b = comparação
+function barras(el,itens,opts){
+  const max=Math.max(...itens.flatMap(i=>[i.a,i.b||0]))||1;
+  document.getElementById(el).innerHTML = itens.map(i=>`
+    <div class="barra-l">
+      <span class="bl-rot">${i.label}</span>
+      <div class="bl-trilha">
+        <i class="bl-a" style="width:${i.a/max*100}%" data-tip="${i.label}|${opts.sa}: ${opts.f(i.a)}${i.b!=null?'|'+opts.sb+': '+opts.f(i.b):''}"></i>
+        ${i.b!=null?`<i class="bl-b" style="width:${i.b/max*100}%" data-tip="${i.label}|${opts.sa}: ${opts.f(i.a)}|${opts.sb}: ${opts.f(i.b)}"></i>`:''}
+      </div>
+      <span class="bl-val num">${opts.f(i.a)}${i.b!=null?`<small class="delta-neu">${Math.abs(i.a-i.b)<0.005?'sem variação':(i.a>i.b?'▲ +':'▼ ')+fmt((i.a-i.b)/i.b*100)+'%'}</small>`:''}</span>
+    </div>`).join('');
+}
+const vizTip=document.createElement('div'); vizTip.className='viz-tip'; document.body.appendChild(vizTip);
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest('[data-tip]');
+  if(!t){vizTip.style.opacity=0;return;}
+  const [h,...ls]=t.dataset.tip.split('|');
+  vizTip.innerHTML=`<b>${h}</b>${ls.map(l=>`<div>${l}</div>`).join('')}`;
+  vizTip.style.opacity=1; vizTip.style.left=(e.clientX+14)+'px'; vizTip.style.top=(e.clientY+14)+'px';
+});
+
+function marcarUn(){ document.querySelectorAll('.un-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.un===state.un)); }
+
+function renderPlanSem(){
+  marcarUn();
+  const v=state.versaoSem, vo=state.versaoOrc;
+  const sel=document.getElementById('selVerSem');
+  sel.innerHTML=VERSOES.map(x=>`<option value="${x.v}" ${x.v===v?'selected':''}>Versão ${x.v} · ${x.nome}</option>`).join('');
+  sel.onchange=()=>{state.versaoSem=sel.value;renderPlanSem();};
+  document.getElementById('cmpSem').innerHTML=`Comparando com <span class="tag t-validado">${vo} · no Orçamento</span>`;
+  const L=linhasVersao(v), LO=linhasVersao(vo);
+  const sc=L.reduce((a,r)=>a+r.sc,0), scO=LO.reduce((a,r)=>a+r.sc,0);
+  const area=L.reduce((a,r)=>a+r.area,0), areaO=LO.reduce((a,r)=>a+r.area,0);
+  const d=(x,y)=>`<span class="delta-neu">${Math.abs(x-y)<0.005?'sem variação vs. '+vo:(x>y?'▲ +':'▼ ')+fmt((x-y)/y*100)+'% vs. '+vo}</span>`;
+  const u=UN[state.un].nome;
+  document.getElementById('kpisSem').innerHTML=`
+    <div class="card kpi"><div class="rot">Volume total</div><div class="val num">${fmtVol(sc)}</div><div class="det">${d(sc,scO)}</div></div>
+    <div class="card kpi"><div class="rot">Área de produção</div><div class="val num">${fmt(area)} ha</div><div class="det">${d(area,areaO)}</div></div>
+    <div class="card kpi"><div class="rot">Produtividade média</div><div class="val num">${fmt(conv(sc)/area)} ${u}/ha</div><div class="det">Volume ÷ área</div></div>
+    <div class="card kpi"><div class="rot">Abrangência</div><div class="val num">${new Set(L.map(r=>r.cult)).size} cultivares</div><div class="det">${new Set(L.map(r=>r.faz)).size} fazendas · ${new Set(L.map(r=>r.ind)).size} indústrias</div></div>`;
+  const fv=x=>fmt(conv(x)/1000)+' mil';
+  const gC=agrupa(L,'cult'), gCO=agrupa(LO,'cult');
+  document.getElementById('legCult').innerHTML=`<span><i class="sw sw-a"></i>Versão ${v}</span><span><i class="sw sw-b"></i>${vo} · Orçamento</span><span class="chip">mil ${u}</span>`;
+  barras('gCult',Object.keys(gC).map(k=>({label:k,a:gC[k],b:gCO[k]})),{f:fv,sa:'Versão '+v,sb:vo+' · Orçamento'});
+  const gF=agrupa(L,'faz'), gI=agrupa(L,'ind');
+  barras('gFaz',Object.keys(gF).sort().map(k=>({label:k,a:gF[k]})),{f:x=>fmt(conv(x)/1000)+' mil '+u,sa:'Versão '+v});
+  barras('gInd',Object.keys(gI).sort((a,b)=>gI[b]-gI[a]).map(k=>({label:k,a:gI[k]})),{f:x=>fmt(conv(x)/1000)+' mil '+u,sa:'Versão '+v});
+  document.getElementById('versoesSem').innerHTML=VERSOES.map(x=>`
+    <div class="versao ${x.v===v?'sel':''}" style="cursor:pointer" onclick="state.versaoSem='${x.v}';renderPlanSem()">
+      <div class="v">${x.v}</div><div style="flex:1"><b style="font-size:13px">${x.nome}</b>
+      <div style="font-size:11.5px;color:var(--muted)">${x.data} · ${x.autor}</div><div style="font-size:12px;margin-top:3px">${x.desc}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${state.publicadas.has(x.v)?'<span class="tag t-existe">Disponível ao Orçamento</span>':'<span class="tag t-proposto">Em revisão</span>'}${x.v===vo?'<span class="tag t-validado">No Orçamento</span>':''}</div></div></div>`).join('');
+  const bp=document.getElementById('btnPublicar'); const pub=state.publicadas.has(v);
+  bp.disabled=pub; bp.textContent= pub?`Versão ${v} já disponível ao Orçamento`:`Disponibilizar versão ${v} ao Orçamento`;
+  bp.onclick=()=>{state.publicadas.add(v); registrar(`<b>Planejamento de Sementes</b> disponibilizou a versão ${v} ao Orçamento · ${fmtVol(sc)}`); toast(`Versão <b>${v}</b> disponível ao Orçamento`); renderPlanSem(); renderPlanOrc();};
+  document.getElementById('thProd').textContent=`Produtiv. (${u}/ha)`;
+  document.getElementById('thVol').textContent=`Volume (mil ${u})`;
+  document.getElementById('detNota').textContent=`Versão ${v} · ${L.length} combinações cultivar × fazenda × indústria`;
+  document.getElementById('tSem').innerHTML=L.map((r,i)=>{const o=LO[i].sc, dd=(r.sc-o)/o*100;
+    return `<tr><td>${r.cult}</td><td>${r.faz}</td><td>${r.ind}</td><td class="r num">${fmt(r.area)}</td><td class="r num">${fmt(conv(r.prod))}</td><td class="r num">${fmt(conv(r.sc)/1000)}</td>
+    <td class="r num delta-neu">${Math.abs(dd)<0.005?'—':(dd>0?'▲ +':'▼ ')+fmt(dd)+'%'}</td></tr>`;}).join('')
+    + `<tr><td colspan="3"><b>Total</b></td><td class="r num"><b>${fmt(area)}</b></td><td class="r num"><b>${fmt(conv(sc)/area)}</b></td><td class="r num"><b>${fmt(conv(sc)/1000)}</b></td><td class="r num"><b>${d(sc,scO).replace(/ vs\. v\d/,'')}</b></td></tr>`;
+}
+
+function orcamento(v){
+  const sc=linhasVersao(v).reduce((a,r)=>a+r.sc,0);
+  const linhas=CUSTOS.map(c=>({...c,total: c.tipo==='var'? sc*c.v/1000 : c.v}));
+  const variavel=linhas.filter(l=>l.tipo==='var').reduce((a,l)=>a+l.total,0);
+  const fixo=linhas.filter(l=>l.tipo==='fix').reduce((a,l)=>a+l.total,0);
+  const unitVar=CUSTOS.filter(c=>c.tipo==='var').reduce((a,c)=>a+c.v,0);
+  return {sc,linhas,variavel,fixo,total:variavel+fixo,unitVar};
+}
+function renderPlanOrc(){
+  marcarUn();
+  if(!state.publicadas.has(state.versaoSel)) state.versaoSel=state.versaoOrc;
+  const v=state.versaoSel, vo=state.versaoOrc, u=UN[state.un].nome, div=UN[state.un].div;
+  const sel=document.getElementById('selVerOrc');
+  sel.innerHTML=VERSOES.filter(x=>state.publicadas.has(x.v)).map(x=>`<option value="${x.v}" ${x.v===v?'selected':''}>Analisar versão ${x.v} · ${x.nome}</option>`).join('');
+  sel.onchange=()=>{state.versaoSel=sel.value;renderPlanOrc();};
+  const pend=VERSOES.filter(x=>!state.publicadas.has(x.v)).map(x=>x.v);
+  document.getElementById('cmpOrc').innerHTML=`Versão no Orçamento <span class="tag t-validado">${vo}</span>${pend.length?` · <span class="tag t-proposto">${pend.join(', ')} em revisão no Planejamento de Sementes</span>`:''}`;
+  const A=orcamento(vo), B=orcamento(v);
+  const d=(x,y)=>`<span class="${x>y?'delta-up':x<y?'delta-down':''}">${Math.abs(x-y)<0.005?'sem variação':(x>y?'+':'')+fmt((x-y)/y*100)+'% vs. '+vo}</span>`;
+  const cu=x=>x.total*1000/(x.sc/div);
+  document.getElementById('kpisOrc').innerHTML=`
+    <div class="card kpi"><div class="rot">Orçamento total · safra</div><div class="val num">R$ ${fmt(B.total)} mil</div><div class="det">${d(B.total,A.total)}</div></div>
+    <div class="card kpi"><div class="rot">Custos variáveis</div><div class="val num">R$ ${fmt(B.variavel)} mil</div><div class="det">${fmtVol(B.sc)} · ${d(B.variavel,A.variavel)}</div></div>
+    <div class="card kpi"><div class="rot">Custos fixos</div><div class="val num">R$ ${fmt(B.fixo)} mil</div><div class="det">Independem do volume</div></div>
+    <div class="card kpi"><div class="rot">Custo unitário</div><div class="val num">R$ ${fmt(cu(B))}/${u==='sacas'?'saca':'BG'}</div><div class="det">${d(cu(B),cu(A))}</div></div>`;
+  document.getElementById('thPrem').textContent=`Premissa`;
+  document.getElementById('thOrcA').textContent=`${vo} · Orçamento`;
+  document.getElementById('thOrcB').textContent=`${v} · em análise`;
+  const lin=(l,i)=>{const a=A.linhas[i].total,b=l.total,dv=b-a;
+    return `<tr><td>${l.l}</td><td><span class="chip">${l.tipo==='var'?'Variável':'Fixo'}</span></td>
+    <td class="r num" style="white-space:nowrap">${l.tipo==='var'?'R$ '+fmt(l.v*div)+'/'+(u==='sacas'?'saca':'BG'):'R$ '+fmt(l.v)+' mil'}</td>
+    <td class="r num">${fmt(a)}</td><td class="r num">${fmt(b)}</td>
+    <td class="r num ${dv>0.005?'delta-up':dv<-0.005?'delta-down':''}">${Math.abs(dv)<0.005?'—':(dv>0?'+':'')+fmt(dv)}</td></tr>`;};
+  document.getElementById('tOrc').innerHTML = B.linhas.map(lin).join('')
+    + `<tr><td colspan="3"><b>Total</b></td><td class="r num"><b>${fmt(A.total)}</b></td><td class="r num"><b>${fmt(B.total)}</b></td><td class="r num"><b class="${B.total>A.total?'delta-up':B.total<A.total?'delta-down':''}">${Math.abs(B.total-A.total)<0.005?'—':(B.total>A.total?'+':'')+fmt(B.total-A.total)}</b></td></tr>`;
+  const dsc=B.sc-A.sc;
+  document.getElementById('impacto').innerHTML=`
+    <div class="mini" style="grid-template-columns:1fr 1fr">
+      <div><span>Volume ${vo} · Orçamento</span><b class="num">${fmtVol(A.sc)}</b></div>
+      <div><span>Volume ${v} · em análise</span><b class="num">${fmtVol(B.sc)}</b></div>
+      <div><span>Variação de volume</span><b class="num ${dsc>0?'delta-up':dsc<0?'delta-down':''}">${dsc>0?'+':''}${fmt(conv(dsc)/1000)} mil ${u}</b></div>
+      <div><span>Impacto no orçamento</span><b class="num">R$ ${dsc>0?'+':''}${fmt(B.total-A.total)} mil</b></div>
+    </div>
+    <p class="aviso">Impacto = variação de volume × custo variável de R$ ${fmt(B.unitVar*div)}/${u==='sacas'?'saca':'BG'}. Custos fixos não mudam com a revisão.</p>`;
+  const bi=document.getElementById('btnIncorporar'); bi.disabled = v===vo;
+  bi.textContent = v===vo ? `Versão ${v} já está no Orçamento` : `Incorporar versão ${v} ao Orçamento`;
+  bi.onclick=()=>{ const ant=state.versaoOrc; state.versaoOrc=v;
+    registrar(`<b>Planejamento Orçamentário</b> incorporou a versão ${v} (antes ${ant}) · orçamento R$ ${fmt(B.total)} mil · Eduardo Reis`);
+    renderPlanSem(); renderPlanOrc(); renderHeroCiclo(); toast(`Versão <b>${v}</b> incorporada ao Orçamento`); };
+  // distribuição mensal (versão em análise)
+  const mes=MESES.map((m,i)=>({m,var:B.variavel*PESO_VAR[i],fix:B.fixo/12}));
+  const mx=Math.max(...mes.map(x=>x.var+x.fix));
+  document.getElementById('chipMes').textContent=`R$ mil · versão ${v}`;
+  document.getElementById('gMes').innerHTML=`<div class="colunas">${mes.map(x=>{const t=x.var+x.fix;
+    return `<div class="col" data-tip="${x.m}|Total: R$ ${fmt(t)} mil|Variável: R$ ${fmt(x.var)} mil|Fixo: R$ ${fmt(x.fix)} mil"><span class="col-v num">${t>=mx*.999?fmt(t):''}</span><i style="height:${t/mx*100}%"></i><span class="col-r">${x.m.slice(0,3)}</span></div>`;}).join('')}</div>
+    <p class="aviso">Variáveis distribuídos pela sazonalidade do beneficiamento (hipótese a validar); fixos em doze parcelas iguais.</p>`;
+  document.getElementById('memorial').innerHTML=`
+    <li><b>Volume (sacas)</b> = Área (ha) × Produtividade (sacas/ha)</li>
+    <li><b>Volume (BG)</b> = Volume (sacas) ÷ 25</li>
+    <li><b>Custo variável</b> = Volume (sacas) × Σ premissas (R$/saca) ÷ 1.000 = ${fmt(B.sc)} × ${fmt(B.unitVar)} ÷ 1.000 = R$ ${fmt(B.variavel)} mil</li>
+    <li><b>Orçamento total</b> = Variável + Fixos = ${fmt(B.variavel)} + ${fmt(B.fixo)} = R$ ${fmt(B.total)} mil</li>
+    <li><b>Custo unitário</b> = Orçamento × 1.000 ÷ Volume na unidade = R$ ${fmt(cu(B))}/${u==='sacas'?'saca':'BG'}</li>
+    <li>Sem arredondamento intermediário; exibição com 2 casas. Fontes: versão ${v} do Planejamento de Sementes e premissas de custo (hipóteses).</li>`;
+  document.getElementById('capex').innerHTML = CAPEX.map(c=>`<tr><td>${c.nome}</td><td>${c.ordem}</td><td>${c.mes}</td><td class="r num">${fmt(c.prev)}</td><td class="r num">${fmt(c.desemb)}</td>
+    <td><span class="tag ${c.status.startsWith('Atras')?'t-depende':c.status==='Concluído'?'t-existe':'t-validado'}">${c.status}</span></td></tr>`).join('');
+}
+
+/* ============ RENDER: PDCA ============ */
+function renderPDCA(){
+  const cc=document.getElementById('fCC').value;
+  document.getElementById('kpisPdca').innerHTML = kpiCards(cc);
+  let html='';
+  ['0226','0540'].filter(c=>!cc||c===cc).forEach(c=>{
+    html+=`<tr class="grupo"><td colspan="8">Centro de custo ${c} · candidato ao piloto</td></tr>`;
+    PDCA.filter(x=>x.cc===c).forEach(x=>{
+      const d=x.real-x.orc, dp=d/x.orc*100, dec=state.decididos[x.id];
+      html+=`<tr class="clic" onclick="abrirDesvio(${x.id})">
+        <td>${x.conta}</td><td class="r num">${fmt(x.orc)}</td><td class="r num">${fmt(x.real)}</td>
+        <td class="r num ${d>0?'delta-up':'delta-down'}">${d>0?'+':''}${fmt(d)}</td>
+        <td class="r num ${d>0?'delta-up':'delta-down'}">${pct(dp)}</td>
+        <td class="r num">${fmt(x.proj)}</td><td class="r num">${fmt(x.ano)}</td>
+        <td>${dec?`<span class="tag t-validado">${dec}</span>`:(dp>10?'<span class="tag t-depende">Analisar</span>':'<span class="chip">—</span>')}</td></tr>`;
+    });
+  });
+  document.getElementById('tPdca').innerHTML=html;
+}
+function abrirDesvio(id){
+  const x=PDCA.find(r=>r.id===id), d=x.real-x.orc, dp=d/x.orc*100;
+  const cap = x.capex?CAPEX.find(c=>c.id===x.capex):null;
+  const relac = state.tarefas.filter(t=>t.origem.includes(x.cc));
+  document.getElementById('pCC').textContent=`CC ${x.cc} · Fechamento Nov/26`;
+  document.getElementById('pTit').textContent=x.conta;
+  document.getElementById('pCorpo').innerHTML=`
+    <div class="mini">
+      <div><span>Orçado acum.</span><b class="num">${fmt(x.orc)}</b></div>
+      <div><span>Realizado acum.</span><b class="num">${fmt(x.real)}</b></div>
+      <div><span>Desvio</span><b class="num ${d>0?'delta-up':'delta-down'}">${pct(dp)}</b></div>
+    </div>
+    <p class="aviso">R$ mil. Referência: Orçamento ${state.versaoOrc}. Realizado: extração SAC de 02/12. Projeção de fechamento: R$ ${fmt(x.proj)} mil contra R$ ${fmt(x.ano)} mil orçados no ano.</p>
+
+    <h4>Investimentos relacionados</h4>
+    ${cap?`<div class="versao"><div class="v" style="min-width:auto">${IC.capex}</div><div><b style="font-size:13px">${cap.nome}</b><div style="font-size:11.5px;color:var(--muted)">${cap.ordem} · previsto ${cap.mes} · desembolsado R$ ${fmt(cap.desemb)} de R$ ${fmt(cap.prev)} mil</div><span class="tag t-depende" style="margin-top:6px">${cap.status}</span></div></div>`:'<div class="vazio">Nenhum investimento vinculado a esta conta.</div>'}
+
+    <h4>Análise preliminar do agente</h4>
+    <div class="agente">
+      <div class="cab"><b>Hipótese a verificar</b><span class="tag t-proposto">Requer validação</span></div>
+      ${cap?`A despesa de manutenção ficou <b>${pct(dp)}</b> acima do orçado no mesmo período em que a reforma do secador atrasou. O equipamento antigo pode ter exigido mais manutenção corretiva. <b>Isto é uma coincidência temporal, não uma causa confirmada.</b>`
+      :`O desvio de <b>${pct(dp)}</b> não tem investimento relacionado no cronograma. Sugestão: verificar lançamentos fora do padrão e rateios na extração do SAC.`}
+      <ul><li>Registros consultados: PDCA ${x.cc} Nov/26, Orçamento ${state.versaoOrc}${cap?', CAPEX '+cap.ordem:''}, Tasks</li>
+      <li>Valores calculados pelos apps; o agente não altera números.</li></ul>
+    </div>
+
+    <h4>Ações já ligadas a este CC</h4>
+    ${relac.length?relac.map(t=>`<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid #EEF3F0"><b>${t.tit}</b> · ${t.resp} · ${t.col==='C'?'concluída':'em aberto'}</div>`).join(''):'<div class="vazio">Nenhuma ação vinculada.</div>'}
+
+    <h4>Registrar decisão</h4>
+    <div class="campo"><label>Decisão</label>
+      <select id="dDec"><option>Investigar causa</option><option>Ajustar projeção de fechamento</option><option>Aceitar desvio com justificativa</option><option>Reprogramar despesa</option></select></div>
+    <div class="campo"><label>Ação</label><input id="dAcao" value="${cap?'Levantar ordens de manutenção corretiva do secador · UBS 1':'Verificar lançamentos e rateios da conta'}"></div>
+    <div class="linha2">
+      <div class="campo"><label>Responsável</label><select id="dResp"><option>Valmir Neto</option><option>Eduardo Reis</option><option>Guilherme Nunes</option><option>Gabriela Kulman</option></select></div>
+      <div class="campo"><label>Prazo</label><input id="dPrazo" type="date" value="2026-12-20"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:4px 0 14px"><input type="checkbox" id="dVal"> Revisei a interpretação e confirmo a criação da tarefa</label>
+    <button class="btn btn-verde" style="width:100%;justify-content:center" onclick="registrarDecisao(${x.id})">Registrar decisão e enviar ao Tasks</button>`;
+  document.getElementById('painel').classList.add('aberto');
+  document.getElementById('veu').classList.add('on');
+  registrar(`<b>Hub</b> consultou desvio de ${x.conta} (CC ${x.cc}) · fontes: PDCA, Orçamento ${state.versaoOrc}${cap?', CAPEX':''}`);
+}
+function fecharPainel(){document.getElementById('painel').classList.remove('aberto');document.getElementById('veu').classList.remove('on');}
+function registrarDecisao(id){
+  if(!document.getElementById('dVal').checked){toast('Confirme a <b>revisão humana</b> antes de criar a tarefa');return;}
+  const x=PDCA.find(r=>r.id===id);
+  const dec=document.getElementById('dDec').value, acao=document.getElementById('dAcao').value, resp=document.getElementById('dResp').value;
+  const pz=document.getElementById('dPrazo').value.split('-').reverse().join('/');
+  const nova={id:Date.now(),tit:acao,resp,prazo:pz,col:'A',origem:`PDCA · CC ${x.cc} · ${x.conta}`,nova:true,decisao:dec};
+  state.tarefas.unshift(nova); state.decididos[id]=dec;
+  registrar(`<b>Decisão</b> "${dec}" em ${x.conta} (CC ${x.cc}) · ação enviada ao <b>Tasks</b> · ${resp}, até ${pz}`);
+  fecharPainel(); renderTudo(); toast(`Tarefa criada no <b>Tasks</b> para ${resp}`);
+}
+
+/* ============ RENDER: TASKS ============ */
+function renderTasks(){
+  const col={A:'kA',B:'kB',C:'kC'};
+  Object.entries(col).forEach(([k,el])=>{
+    const ts=state.tarefas.filter(t=>t.col===k);
+    document.getElementById('c'+k).textContent=ts.length;
+    document.getElementById(el).innerHTML = ts.length? ts.map(t=>`
+      <div class="tarefa ${t.nova?'nova':''}">
+        <h5>${t.tit}</h5>
+        <div class="meta"><span>👤 ${t.resp}</span><span>📅 ${t.prazo}</span></div>
+        <div class="origem">↳ ${t.origem}${t.decisao?' · '+t.decisao:''}</div>
+        <div class="acoes">
+          ${k!=='A'?`<button class="btn btn-linha btn-sm" onclick="mover(${t.id},-1)">←</button>`:''}
+          ${k!=='C'?`<button class="btn btn-verde btn-sm" onclick="mover(${t.id},1)">${k==='A'?'Iniciar':'Concluir'} →</button>`:''}
+        </div>
+      </div>`).join('') : '<div class="vazio">Sem tarefas</div>';
+  });
+  state.tarefas.forEach(t=>delete t.nova);
+}
+function mover(id,dir){
+  const ord=['A','B','C'], t=state.tarefas.find(x=>x.id===id);
+  t.col=ord[ord.indexOf(t.col)+dir];
+  const nomes={A:'A fazer',B:'Em andamento',C:'Concluído'};
+  registrar(`<b>Tasks</b> devolveu status "${nomes[t.col]}" · ${t.tit}`);
+  renderTudo();
+}
+
+/* ============ RENDER: MAPA ============ */
+const MACROS = [
+  {n:1,t:'Compras e Pagamentos',r:'Gabriela Kulman · Bianca Polesello',s:['Power Apps','Microsoft Lists','SAP'],d:'Da solicitação da fazenda à entrega ou ao pagamento do fornecedor.',tag:['t-proposto','Oportunidade a validar']},
+  {n:2,t:'Estoques e Expedição',r:'Guilherme Nunes · Gabriela Kulman',s:['Salesforce','SimpleFarm','SAP','Agrotis'],d:'Inventário de TSI, alocação de lotes e programação de tratamento.',tag:['t-proposto','Regras a validar']},
+  {n:3,t:'Regulação e Suporte às Unidades',r:'Edilson Souza',s:['SEI · MAPA','RENASEM','GRUs'],d:'Peticionamentos, mapas de produção e inscrição de campos.',tag:['t-proposto','Levantamento pendente']},
+  {n:4,t:'Orçamento, Custos e Investimentos',r:'Eduardo Reis · Valmir Neto',s:['SAC','SAP','BI CAPEX','Planilhas'],d:'PDCA, despesas, CAPEX, projeções, planejamento e CPV para a DRE.',tag:['t-validado','Escopo do piloto'],piloto:1},
+  {n:5,t:'Parcerias e Contratos de Produção',r:'Gabriela Kulman · Bianca Polesello',s:['eLaw','E-mail'],d:'Contratos com cooperados e parceiros de beneficiamento.',tag:['t-proposto','Oportunidade a validar']},
+  {n:6,t:'Indicadores e Automação',r:'Guilherme Nunes · Valmir Neto',s:['Power BI','HTML','IA'],d:'Indicadores, automações e ponto focal de IA (a alinhar).',tag:['t-proposto','Transversal']}
+];
+const CONEX = [
+  ['Planejamento de Sementes','Coord. de Campo','Versão de cenário com volume por cultivar','Orçamento','Incorporar ou não a revisão','t-dev','Em desenvolvimento'],
+  ['PDCA','Eduardo Reis','Desvio e projeção de fechamento por CC','Hub · Tasks','Ação corretiva com dono e prazo','t-dev','Em desenvolvimento'],
+  ['CAPEX (BI/SAP)','Eduardo Reis','Cronograma e desembolsos por ordem','PDCA · Hub','Relacionar atrasos com despesas','t-existe','Existe hoje'],
+  ['PDCA','Eduardo Reis','Projeção de despesas validada','DRE gerencial','Linha de despesas com origem e versão','t-proposto','Proposto'],
+  ['Contratos de Produção','Gabriela Kulman','Volumes e vencimentos pactuados','Planejamento · Orçamento','Premissas de volume e pagamentos','t-proposto','A validar'],
+  ['Compras e Pagamentos','Bianca Polesello','Status de requisições e OCs','PDCA','Explicar despesas comprometidas','t-proposto','A validar']
+];
+function renderMapa(){
+  document.getElementById('macros').innerHTML = MACROS.map(m=>`
+    <div class="card macro" style="${m.piloto?'border:1.5px solid var(--ouro);background:var(--creme)':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="n">0${m.n}</span><span class="tag ${m.tag[0]}">${m.tag[1]}</span></div>
+      <h3>${m.t}</h3><div class="resp">${m.r}</div><p style="font-size:12.5px;color:var(--muted)">${m.d}</p>
+      <div class="sist">${m.s.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+    </div>`).join('');
+  document.getElementById('conexoes').innerHTML = CONEX.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="tag ${c[5]}">${c[6]}</span></td></tr>`).join('');
+}
+
+/* ============ RENDER: GOVERNANÇA ============ */
+const GOV = [
+  ['Cenário de produção','App Planejamento de Sementes','Coord. de Campo e Administrativa','Coord. de Campo','Versão publicada (v1, v2, v3…)','t-dev','Em desenvolvimento'],
+  ['Versão orçamentária','App Planejamento Orçamentário','Orçamento · Eduardo Reis','Coord. Administrativa','Versão incorporada ao Orçamento','t-dev','Em desenvolvimento'],
+  ['Despesa realizada','SAP · extração SAC','Ninguém no Hub (somente leitura)','Conciliação com referência','Fechamento mensal conciliado','t-existe','Existe hoje'],
+  ['Projeção de fechamento','App PDCA','Eduardo Reis · Valmir Neto','Eduardo Reis','Projeção validada do mês','t-dev','Em desenvolvimento'],
+  ['Investimentos CAPEX','SAP · ordens de investimento','Área de investimentos','Controle de CAPEX','Cronograma vigente','t-existe','Existe hoje'],
+  ['Decisão e ação','Hub · Tasks','Responsável pela ação','Pessoa que registrou a decisão','Status atual com histórico','t-proposto','Proposto'],
+  ['CPV e DRE gerencial','Time de Custos e Orçamento da companhia','Custos e Orçamento','Custos e Orçamento','Consolidação oficial','t-existe','Existe hoje']
+];
+const PEND = [
+  ['Autenticação e acesso único','SSO corporativo (Microsoft) e perfis por frente'],
+  ['Abastecimento do PDCA','Arquivo controlado, integração SAC ou visão no Data Lake'],
+  ['Hospedagem e publicação','Ambiente corporativo para os apps hoje no GitHub'],
+  ['Credenciais e segredos','Gestão de chaves e acesso a dados reais'],
+  ['Monitoramento e sustentação','Logs, alertas e responsável técnico'],
+  ['Uso de IA em produção','Consumo de API, limites e dados autorizados ao agente']
+];
+function renderGov(){
+  document.getElementById('gov').innerHTML = GOV.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td><td>${g[4]}</td><td><span class="tag ${g[5]}">${g[6]}</span></td></tr>`).join('');
+  document.getElementById('pendTI').innerHTML = PEND.map(p=>`<div style="padding:12px 14px;border-radius:12px;background:#FBF8F0;border:1px solid #EEDFC3"><span class="tag t-depende">Depende de TI</span><b style="display:block;font-size:13px;color:var(--verde-900);margin-top:8px">${p[0]}</b><span style="font-size:12px;color:var(--muted)">${p[1]}</span></div>`).join('');
+}
+
+/* ============ LINKS EXTERNOS ============ */
+function configLinks(){
+  const set=(id,url)=>{const a=document.getElementById(id); if(url){a.href=url;}else{a.removeAttribute('href');a.style.opacity=.5;a.title='URL a configurar';a.onclick=()=>toast('URL do app <b>a configurar</b> em APPS_URL');}};
+  set('lnkPlanSem',APPS_URL.planejamento); set('lnkPlanOrc',APPS_URL.planejamento); set('lnkTasks',APPS_URL.tasks);
+}
+
+/* ============ BUSCA ============ */
+document.getElementById('busca').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return; const q=e.target.value.toLowerCase();
+  if(/pdca|despesa|desvio|0226|0540|cc/.test(q)){ if(/0226|0540/.test(q)){document.getElementById('fCC').value=q.match(/0226|0540/)[0];} ir('pdca'); }
+  else if(/orç|orc|custo|capex|invest/.test(q)) ir('planorc');
+  else if(/plan|cen|versã|versa|cultivar|volume|fazenda|indústr|industr|saca|bg/.test(q)) ir('plansem');
+  else if(/tarefa|task|aç|ac/.test(q)) ir('tasks');
+  else if(/mapa|frente|compra|estoque|regula|contrato/.test(q)) ir('mapa');
+  else if(/govern|ti|fonte/.test(q)) ir('governanca');
+  else toast('Nada encontrado para <b>'+e.target.value+'</b>');
+  renderPDCA();
+});
+
+/* ============ VISÃO EM REDE (bolhas) ============ */
+let modoAtual='rede';
+function modoApps(m){
+  modoAtual=m;
+  document.getElementById('mRede').classList.toggle('on',m==='rede');
+  document.getElementById('mCards').classList.toggle('on',m==='cards');
+  document.getElementById('redeWrap').style.display = m==='rede'?'block':'none';
+  document.getElementById('apps').style.display = m==='cards'?'grid':'none';
+  document.getElementById('legCards').style.display = m==='cards'?'flex':'none';
+  if(m==='rede') REDE.redimensionar();
+}
+
+const STATUS_COR = {existe:'#4FB37A', dev:'#E9F2EC', proposto:'#BB8940', fonte:'#7E9189', hub:'#BB8940'};
+const REDE_NOS = [
+  {id:'hub',label:'Seeds Hub',sub:'Acesso único · governança · rastreabilidade',r:50,tipo:'hub',ic:'hub'},
+  {id:'plansem',label:'Planejamento de Sementes',sub:'Cenários de produção por cultivar, área e produtividade. Hoje no mesmo app do Planejamento Orçamentário.',r:31,st:'dev',ic:'semente',view:'plansem',grupo:'plan'},
+  {id:'planorc',label:'Planejamento Orçamentário',sub:'Versões orçamentárias com premissas e impactos registrados. Hoje no mesmo app do Planejamento de Sementes.',r:31,st:'dev',ic:'plan',view:'planorc',grupo:'plan'},
+  {id:'pdca',app:'pdca',r:36,st:'dev',ic:'pdca'},
+  {id:'tasks',app:'tasks',r:32,st:'dev',ic:'tasks'},
+  {id:'capex',app:'capex',r:30,st:'existe',ic:'capex'},
+  {id:'agente',app:'agente',r:27,st:'proposto',ic:'ia'},
+  {id:'dre',app:'dre',r:25,st:'proposto',ic:'dre'},
+  {id:'compras',app:'compras',r:24,st:'proposto',ic:'caixa'},
+  {id:'estoques',app:'estoques',r:24,st:'proposto',ic:'caixa'},
+  {id:'sap',label:'SAP',sub:'Ordens, requisições e investimentos',r:15,tipo:'fonte'},
+  {id:'sac',label:'SAC',sub:'Extração do realizado para o PDCA',r:15,tipo:'fonte'},
+  {id:'bi',label:'BI CAPEX',sub:'BI corporativo de investimentos',r:14,tipo:'fonte'},
+  {id:'sf',label:'Salesforce',sub:'Pedidos de sementes',r:13,tipo:'fonte'},
+  {id:'pa',label:'Power Apps',sub:'Solicitações das fazendas',r:13,tipo:'fonte'}
+];
+// [origem, destino, informação entregue]
+const REDE_LIG = [
+  ['plansem','planorc','Versão de cenário selecionada, com volume por cultivar e premissas'],
+  ['planorc','pdca','Versão orçamentária incorporada (referência do orçado)'],
+  ['capex','planorc','Investimentos e cronograma de desembolsos previstos'],
+  ['capex','pdca','Cronograma de investimentos e desembolsos'],
+  ['pdca','tasks','Decisão sobre desvio vira ação com dono e prazo'],
+  ['tasks','hub','Status da ação volta ao portal'],
+  ['pdca','agente','Orçado, realizado e projeção'],
+  ['capex','agente','Atrasos e desembolsos por ordem'],
+  ['agente','hub','Hipótese a verificar, com registros consultados'],
+  ['pdca','dre','Projeção de despesas validada, com versão e origem'],
+  ['compras','pdca','Status de requisições e ordens de compra'],
+  ['estoques','plansem','Disponibilidade de lotes por cultivar'],
+  ['sac','pdca','Realizado do fechamento'],
+  ['sap','capex','Ordens de investimento'],
+  ['bi','capex','Visão corporativa de CAPEX'],
+  ['sap','compras','Requisições e OCs'],
+  ['pa','compras','Solicitações das fazendas'],
+  ['sf','estoques','Pedidos de clientes']
+];
+
+const REDE = (()=>{
+  const cv=document.getElementById('rede'), ctx=cv.getContext('2d'), wrap=document.getElementById('redeWrap'), tip=document.getElementById('redeTip');
+  let W=0,H=0,dpr=1, hover=null, drag=null, movido=0, t0=performance.now();
+  const nos = REDE_NOS.map(n=>{
+    const a = APPS.find(x=>x.k===n.app)||{};
+    return {...n, label:n.label||a.nome, sub:n.sub||a.d, view:n.view||a.view, futuro:a.futuro, tipo:n.tipo||'app',
+            x:0,y:0,vx:0,vy:0,fase:Math.random()*Math.PI*2, hl:0};
+  });
+  const porId = Object.fromEntries(nos.map(n=>[n.id,n]));
+  const ligs = [];
+  nos.filter(n=>n.tipo==='app').forEach(n=>ligs.push({s:porId.hub,t:n,info:'Acesso e perfis pelo portal',hubLink:true}));
+  REDE_LIG.forEach(([s,t,info])=>ligs.push({s:porId[s],t:porId[t],info}));
+  const viz = n => ligs.filter(l=>l.s===n||l.t===n);
+  document.getElementById('redeStats').innerHTML =
+    `<div><b>${nos.filter(n=>n.tipo==='app').length}</b>módulos</div><div><b>${nos.filter(n=>n.tipo==='fonte').length}</b>fontes</div><div><b>${REDE_LIG.length}</b>fluxos</div>`;
+
+  // ícones como imagens
+  const imgs={};
+  const svgIco = (k,cor)=>{ const s=(IC[k]||'').replace(/currentColor/g,cor).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+    const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); return im; };
+  IC.semente='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="14" rx="5" ry="6.5"/><path d="M12 7.5V4"/><path d="M12 4c1.5-1.5 3.5-1.5 4.5-1"/><path d="M10 13c.5 1.8 1.5 3 3 3.5"/></svg>';
+  IC.hub='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5Z"/></svg>';
+  ['plan','semente','pdca','tasks','capex','ia','dre','caixa','hub'].forEach(k=>{imgs[k+'_e']=svgIco(k,'#01261E');imgs[k+'_c']=svgIco(k,'#FFFFFF');});
+
+  // partículas de fundo
+  const part = Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,v:Math.random()*.00025+.00008,a:Math.random()*.5+.1}));
+  const pulsos=[];
+
+  function posicionar(){
+    const cx=W/2, cy=H/2-6, R=Math.min(W,H)*.34;
+    const apps=nos.filter(n=>n.tipo==='app');
+    apps.forEach((n,i)=>{const a=-Math.PI/2+i/apps.length*Math.PI*2; n.x=cx+Math.cos(a)*R*1.6; n.y=cy+Math.sin(a)*R*.85;});
+    nos.filter(n=>n.tipo==='fonte').forEach(n=>{
+      const alvo = ligs.find(l=>l.s===n).t; const a=Math.atan2(alvo.y-cy,alvo.x-cx)+(Math.random()-.5)*.8;
+      n.x=alvo.x+Math.cos(a)*90; n.y=alvo.y+Math.sin(a)*90;});
+    porId.hub.x=cx; porId.hub.y=cy;
+  }
+  function redimensionar(){
+    const r=wrap.getBoundingClientRect(); if(!r.width) return;
+    const novo = !W; dpr=window.devicePixelRatio||1; W=r.width; H=r.height;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(novo) posicionar();
+  }
+  window.addEventListener('resize',redimensionar);
+
+  function fisica(){
+    const cx=W/2, cy=H/2-6, esc=Math.min(W/1.6,H)/580;
+    const hub=porId.hub; if(drag!==hub){hub.x+= (cx-hub.x)*.08; hub.y+=(cy-hub.y)*.08;}
+    for(let i=0;i<nos.length;i++)for(let j=i+1;j<nos.length;j++){
+      const a=nos[i],b=nos[j]; let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy||1, d=Math.sqrt(d2);
+      const min=a.r+b.r+56; const f = d<min ? (min-d)*.06 : 4200/d2;
+      dx/=d;dy/=d; a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f;
+    }
+    ligs.forEach(l=>{
+      if(l.s.grupo && l.s.grupo===l.t.grupo){ let dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.hypot(dx,dy)||1, f=(d-150*esc)*.02; dx/=d;dy/=d; l.s.vx+=dx*f;l.s.vy+=dy*f;l.t.vx-=dx*f;l.t.vy-=dy*f; return; }
+      const L = (l.hubLink ? (l.t.futuro||l.t.st==='proposto'?250:200) : (l.s.tipo==='fonte'||l.t.tipo==='fonte'?90:210))*esc;
+      let dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.hypot(dx,dy)||1, f=(d-L)*(l.hubLink?.012:.004);
+      dx/=d;dy/=d; l.s.vx+=dx*f;l.s.vy+=dy*f;l.t.vx-=dx*f;l.t.vy-=dy*f;
+    });
+    nos.forEach(n=>{
+      if(n===drag||n===hub){n.vx=n.vy=0;return;}
+      n.vx+=(cx-n.x)*.0004; n.vy+=(cy-n.y)*.0022;
+      n.vx*=.82; n.vy*=.82; n.x+=n.vx; n.y+=n.vy;
+      const m=n.r+14; n.x=Math.max(m,Math.min(W-m,n.x)); n.y=Math.max(m+44,Math.min(H-m-62,n.y));
+    });
+  }
+
+  function corNo(n){ return n.tipo==='hub'?STATUS_COR.hub : n.tipo==='fonte'?STATUS_COR.fonte : STATUS_COR[n.st]; }
+  function ativo(n){ if(!hover) return true; return n===hover || viz(hover).some(l=>l.s===n||l.t===n); }
+  function ligAtiva(l){ return !hover || l.s===hover || l.t===hover; }
+
+  function desenhar(t){
+    ctx.clearRect(0,0,W,H);
+    // partículas
+    part.forEach(p=>{p.y-=p.v; if(p.y<0){p.y=1;p.x=Math.random();}
+      ctx.fillStyle=`rgba(233,242,236,${p.a*.5})`; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,p.r,0,7); ctx.fill();});
+    // anéis do hub
+    const hub=porId.hub;
+    for(let k=0;k<3;k++){ const rr=hub.r+28+k*26+Math.sin(t/900+k)*4;
+      ctx.strokeStyle=`rgba(187,137,64,${.16-k*.045})`; ctx.lineWidth=1; ctx.setLineDash([2,6]);
+      ctx.beginPath(); ctx.arc(hub.x,hub.y,rr,0,7); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // ligações
+    ligs.forEach(l=>{
+      const on=ligAtiva(l), forte = hover && on;
+      const mx=(l.s.x+l.t.x)/2, my=(l.s.y+l.t.y)/2, dx=l.t.x-l.s.x, dy=l.t.y-l.s.y, curva=l.hubLink?0:.12;
+      l.cx=mx-dy*curva; l.cy=my+dx*curva;
+      const g=ctx.createLinearGradient(l.s.x,l.s.y,l.t.x,l.t.y);
+      const a = on ? (forte?.85:(l.hubLink?.22:.38)) : .05;
+      g.addColorStop(0,`rgba(233,242,236,${a})`); g.addColorStop(1,`rgba(242,199,123,${a})`);
+      ctx.strokeStyle=g; ctx.lineWidth = forte?2.2:(l.hubLink?1:1.4);
+      if(l.hubLink) ctx.setLineDash([3,5]);
+      ctx.beginPath(); ctx.moveTo(l.s.x,l.s.y); ctx.quadraticCurveTo(l.cx,l.cy,l.t.x,l.t.y); ctx.stroke(); ctx.setLineDash([]);
+      // gera pulsos
+      const taxa = l.hubLink?.0025:.011;
+      if(Math.random()<taxa*(forte?4:1)) pulsos.push({l,p:0,v:.004+Math.random()*.004});
+    });
+    // pulsos
+    for(let i=pulsos.length-1;i>=0;i--){
+      const q=pulsos[i]; q.p+=q.v; if(q.p>=1){pulsos.splice(i,1);continue;}
+      const l=q.l, u=1-q.p, x=u*u*l.s.x+2*u*q.p*l.cx+q.p*q.p*l.t.x, y=u*u*l.s.y+2*u*q.p*l.cy+q.p*q.p*l.t.y;
+      const on=ligAtiva(l); const al = on?1:.12;
+      const gr=ctx.createRadialGradient(x,y,0,x,y,9); gr.addColorStop(0,`rgba(242,199,123,${.9*al})`); gr.addColorStop(1,'rgba(242,199,123,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.fill();
+      ctx.fillStyle=`rgba(255,240,210,${al})`; ctx.beginPath(); ctx.arc(x,y,2,0,7); ctx.fill();
+    }
+    // grupo: módulos no mesmo app hoje
+    desenharGrupo(porId.plansem, porId.planorc, 'Mesmo app hoje', t);
+    // nós
+    nos.forEach(n=>{
+      const on=ativo(n); n.hl += ((hover===n?1:0)-n.hl)*.15;
+      const resp = n.tipo==='hub'?Math.sin(t/700)*2: Math.sin(t/1100+n.fase)*1.6;
+      const r = n.r + resp + n.hl*6, x=n.x, y=n.y, cor=corNo(n);
+      ctx.globalAlpha = on?1:.22;
+      // halo
+      const h=ctx.createRadialGradient(x,y,r*.6,x,y,r*2.1);
+      h.addColorStop(0, hexA(cor, n.tipo==='fonte'?.18:.35+n.hl*.25)); h.addColorStop(1,hexA(cor,0));
+      ctx.fillStyle=h; ctx.beginPath(); ctx.arc(x,y,r*2.1,0,7); ctx.fill();
+      // corpo
+      if(n.tipo==='hub'){
+        const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+        g.addColorStop(0,'#F2C77B'); g.addColorStop(.7,'#BB8940'); g.addColorStop(1,'#8A6330'); ctx.fillStyle=g;
+      } else if(n.st==='proposto'){
+        ctx.fillStyle='rgba(187,137,64,.14)';
+      } else if(n.tipo==='fonte'){
+        ctx.fillStyle='rgba(126,145,137,.55)';
+      } else {
+        const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+        g.addColorStop(0,'#FFFFFF'); g.addColorStop(1, n.st==='existe'?'#BFE3CC':'#D6E4DB'); ctx.fillStyle=g;
+      }
+      ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      // anel
+      ctx.lineWidth = n.tipo==='fonte'?1:2;
+      ctx.strokeStyle = n.st==='existe'?'#4FB37A' : n.st==='proposto'?'#BB8940' : n.tipo==='hub'?'rgba(255,255,255,.65)':'rgba(255,255,255,.55)';
+      if(n.st==='proposto') ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(x,y,r+3,0,7); ctx.stroke(); ctx.setLineDash([]);
+      // ícone
+      if(n.ic){ const claro = n.st==='proposto'; const im=imgs[n.ic+(claro?'_c':'_e')];
+        const s = n.tipo==='hub'? r*.95 : r*.85; if(im&&im.complete) ctx.drawImage(im,x-s/2,y-s/2,s,s); }
+      // rótulo
+      ctx.textAlign='center';
+      if(n.tipo==='fonte'){
+        ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font='500 10.5px Montserrat, Helvetica, sans-serif'; ctx.fillText(n.label,x,y+r+16);
+      } else {
+        ctx.fillStyle='#fff'; ctx.font=`${n.tipo==='hub'?700:600} ${n.tipo==='hub'?14:12.5}px Montserrat, Helvetica, sans-serif`;
+        quebra(n.label, n.tipo==='hub'?200:150).forEach((ln,i)=>ctx.fillText(ln,x,y+r+20+i*15));
+      }
+      ctx.globalAlpha=1;
+    });
+  }
+  function desenharGrupo(a,b,txt,t){
+    const on = !hover || hover===a || hover===b; const R=Math.max(a.r,b.r)+20;
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, ang=Math.atan2(b.y-a.y,b.x-a.x), d=Math.hypot(b.x-a.x,b.y-a.y)/2;
+    ctx.save(); ctx.translate(mx,my); ctx.rotate(ang);
+    ctx.beginPath(); ctx.arc(-d,0,R,Math.PI/2,Math.PI*1.5); ctx.lineTo(d,-R); ctx.arc(d,0,R,-Math.PI/2,Math.PI/2); ctx.closePath();
+    ctx.fillStyle=`rgba(233,242,236,${on?.05:.015})`; ctx.fill();
+    ctx.setLineDash([6,6]); ctx.lineDashOffset=-t/60; ctx.lineWidth=1.3;
+    ctx.strokeStyle=`rgba(233,242,236,${on?(hover?.7:.4):.1})`; ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    // rótulo no ponto mais alto da cápsula
+    const px=-Math.sin(ang), py=Math.cos(ang), sgn = py>0?-1:1;
+    const lx=mx+px*R*sgn, ly=my+py*R*sgn;
+    ctx.font='600 10px Montserrat, Helvetica, sans-serif'; const w=ctx.measureText(txt.toUpperCase()).width+18;
+    ctx.globalAlpha=on?1:.25; ctx.fillStyle='#0B3329'; ctx.strokeStyle='rgba(233,242,236,.45)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(lx-w/2+9,ly,9,Math.PI/2,Math.PI*1.5); ctx.lineTo(lx+w/2-9,ly-9); ctx.arc(lx+w/2-9,ly,9,-Math.PI/2,Math.PI/2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.textAlign='center'; ctx.fillText(txt.toUpperCase(),lx,ly+3.5); ctx.globalAlpha=1;
+  }
+  function quebra(txt,max){ctx.save();const ps=txt.split(' '),ls=[];let c='';ps.forEach(p=>{const t=c?c+' '+p:p; if(ctx.measureText(t).width>max&&c){ls.push(c);c=p;}else c=t;}); if(c)ls.push(c); ctx.restore(); return ls;}
+  function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}
+
+  function noEm(x,y){ for(let i=nos.length-1;i>=0;i--){const n=nos[i]; if(Math.hypot(n.x-x,n.y-y)<n.r+6) return n;} return null; }
+  function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  function mostrarTip(n){
+    if(!n){tip.classList.remove('on');return;}
+    const st = n.tipo==='hub'?['t-validado','Portal']: n.tipo==='fonte'?['t-existe','Sistema de registro']:
+      n.st==='existe'?['t-existe','Existe hoje']: n.st==='dev'?['t-dev','Em desenvolvimento']:['t-proposto','Proposto'];
+    const cx = viz(n).filter(l=>!l.hubLink).map(l=>{ const out=l.s===n; return `<div><em>${out?'→ '+l.t.label:'← '+l.s.label}</em><span>${l.info}</span></div>`; }).join('');
+    const acao = n.view?'Clique para abrir o app': n.tipo==='fonte'?'Somente leitura no Hub': n.tipo==='hub'?'Centro da rede':'Próxima frente · a mapear com os responsáveis';
+    tip.innerHTML=`<span class="tag ${st[0]}">${st[1]}</span><h4>${n.label}</h4><p>${n.sub||''}</p>${cx?`<div class="cx">${cx}</div>`:''}<div class="acao">${acao}</div>`;
+    let tx=n.x+n.r+24, ty=n.y-40; if(tx+300>W) tx=n.x-n.r-24-290; ty=Math.max(12,Math.min(H-tip.offsetHeight-12,ty));
+    tip.style.left=tx+'px'; tip.style.top=ty+'px'; tip.classList.add('on');
+  }
+  cv.addEventListener('pointerdown',e=>{const p=pos(e); const n=noEm(p.x,p.y); if(n){drag=n;movido=0;cv.setPointerCapture(e.pointerId);cv.classList.add('arrastando');}});
+  cv.addEventListener('pointermove',e=>{
+    const p=pos(e);
+    if(drag){movido+=Math.abs(e.movementX)+Math.abs(e.movementY); drag.x=p.x; drag.y=p.y; mostrarTip(drag); return;}
+    const n=noEm(p.x,p.y); if(n!==hover){hover=n; mostrarTip(n);} cv.style.cursor=n?'pointer':'grab';
+  });
+  cv.addEventListener('pointerup',()=>{
+    if(drag && movido<5){ const n=drag;
+      if(n.view){ registrar(`<b>Hub</b> abriu ${n.label} pela rede`); ir(n.view); }
+      else if(n.tipo==='fonte') toast(`<b>${n.label}</b> é sistema de registro · somente leitura no Hub`);
+      else if(n.tipo!=='hub') toast(`<b>${n.label}</b> · próxima frente, a mapear com os responsáveis`);
+    }
+    drag=null; cv.classList.remove('arrastando');
+  });
+  cv.addEventListener('pointerleave',()=>{ if(!drag){hover=null;mostrarTip(null);} });
+
+  function loop(t){
+    const visivel = modoAtual==='rede' && document.getElementById('v-inicio').classList.contains('ativa');
+    if(visivel){ if(!W) redimensionar(); if(W){ fisica(); desenhar(t-t0); } }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  return {redimensionar};
+})();
+
+function renderTudo(){
+  document.getElementById('kpis').innerHTML=kpiCards('');
+  renderHeroCiclo(); renderAcoesHome(); renderLog(); renderPlanSem(); renderPlanOrc(); renderPDCA(); renderTasks();
+}
+renderApps(); renderFluxo(); renderMapa(); renderGov(); configLinks(); renderTudo(); mostrar();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração · Seeds Hub</title>
+<link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/app/css/admin.css"></head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="/"><b>Seeds Hub</b><span>Administração de usuários</span></a>
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="usuarios" class="on">Usuários</button>
+      <button role="tab" data-aba="matriz">Matriz de permissões</button>
+      <button role="tab" data-aba="auditoria">Auditoria</button>
+    </nav>
+    <div class="topo-dir"><span id="quem"></span><a href="/" class="lnk">Portal</a><button type="button" id="sair" class="lnk">Sair</button></div>
+  </div>
+</header>
+<main class="conteudo">
+  <div class="aviso" id="aviso" role="alert" tabindex="-1"></div>
+
+  <section data-painel="usuarios">
+    <div class="grade">
+      <form class="card" id="formUsuario" novalidate>
+        <h3 id="formTitulo">Novo usuário</h3>
+        <input type="hidden" id="uId">
+        <div class="campo"><label for="uNome">Nome</label><input id="uNome" maxlength="120" required></div>
+        <div class="campo"><label for="uEmail">E-mail</label><input id="uEmail" type="email" maxlength="254" required></div>
+        <div class="duas">
+          <div class="campo"><label for="uPerfil">Perfil</label><select id="uPerfil"></select></div>
+          <div class="campo"><label for="uMetodo">Método de acesso</label>
+            <select id="uMetodo"><option value="sso">SSO Microsoft</option><option value="local">Login local</option></select></div>
+        </div>
+        <div class="campo"><label for="uEscopo">Escopo de centros de custo</label><input id="uEscopo" value="*" aria-describedby="ajudaEscopo">
+          <span id="ajudaEscopo" class="ajuda">Use * para todos ou liste os CCs separados por vírgula. Ex.: 0226, 0540</span></div>
+        <label class="check oculto" id="linhaAtivo"><input type="checkbox" id="uAtivo"> Conta ativa</label>
+        <div class="acoes-form">
+          <button class="btn btn-verde" type="submit" id="salvar">Criar usuário</button>
+          <button class="btn btn-linha oculto" type="button" id="cancelarEdicao">Cancelar edição</button>
+        </div>
+        <div id="acoesConta" class="acoes-conta oculto">
+          <h4>Ações da conta</h4>
+          <button type="button" class="btn-mini" data-op="link-senha">Gerar link de senha</button>
+          <button type="button" class="btn-mini" data-op="desbloquear">Desbloquear</button>
+          <button type="button" class="btn-mini" data-op="revogar-sessoes">Encerrar sessões</button>
+          <button type="button" class="btn-mini perigo" data-op="resetar-mfa">Redefinir MFA</button>
+        </div>
+        <p class="ajuda">Alterar perfil, escopo, método ou status encerra as sessões ativas da pessoa. Tudo fica na auditoria.</p>
+      </form>
+      <div class="card">
+        <div class="cab"><h3>Usuários</h3><input id="filtro" placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários"></div>
+        <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Usuário</th><th>Perfil</th><th>Escopo</th><th>Acesso</th><th>Situação</th><th>Último login</th><th></th></tr></thead>
+        <tbody id="tUsuarios"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-painel="matriz" class="oculto">
+    <div class="card"><h3>Matriz de permissões</h3><p class="ajuda">Acesso negado por padrão. O servidor aplica esta matriz em cada rota; o escopo de CC restringe os dados devolvidos.</p>
+      <div class="tabela-rolagem"><table class="tabela" id="tMatriz"></table></div></div>
+  </section>
+
+  <section data-painel="auditoria" class="oculto">
+    <div class="card">
+      <div class="cab"><h3>Trilha de auditoria</h3>
+        <div><select id="fEvento" aria-label="Filtrar por evento"><option value="">Todos os eventos</option></select>
+        <button class="btn-mini" type="button" id="atualizarAud">Atualizar</button></div></div>
+      <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Quando</th><th>Usuário</th><th>Evento</th><th>Resultado</th><th>Detalhe</th><th>IP</th></tr></thead><tbody id="tAud"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-fundo oculto" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+  <div class="modal"><h3 id="mTitulo"></h3><div id="mCorpo"></div>
+    <div class="acoes-form"><button class="btn btn-verde" type="button" id="mOk">Confirmar</button><button class="btn btn-linha" type="button" id="mCancelar">Cancelar</button></div></div>
+</div>
+<script src="/app/js/admin.js"></script>
+</body></html>
