@@ -4,7 +4,7 @@
    toda operação passa por /api/eventos, que valida sessão, permissão, escopo e CSRF. */
 let SESSAO = null;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODULO_DA_VIEW = { inicio: 'inicio', plansem: 'plansem', planorc: 'planorc', capex: 'planorc', pdca: 'pdca', tasks: 'tasks', mapa: 'mapa', governanca: 'governanca' };
+const MODULO_DA_VIEW = { inicio: 'inicio', plansem: 'plansem', planorc: 'planorc', capex: 'planorc', pdca: 'pdca', tasks: 'tasks', mapa: 'mapa', governanca: 'governanca', paineis: 'inicio' };
 const pode = (mod, acao) => Boolean(SESSAO && SESSAO.permissoes[mod] && SESSAO.permissoes[mod].includes(acao));
 // Módulos das demais frentes ainda são prévias "em breve": visíveis a quem acessa o portal.
 const podeVer = view => (typeof MODULO_FUTURO !== 'undefined' && MODULO_FUTURO[view]) ? pode('inicio', 'consultar') : pode(MODULO_DA_VIEW[view] || view, 'consultar');
@@ -131,6 +131,21 @@ const APPS_URL = {
   capex: ""
 };
 
+/* ============ PAINÉIS DA ÁREA (em uso hoje) ============
+   Publicados e mantidos pelo dono de cada painel. O Hub só abre o link. */
+const PAINEIS = [
+  {id:'tv-algodao',cultura:'Algodão',titulo:'Painel TV Algodão',safra:'Safra 25/26',cor:'#9BB6BA',
+   url:'https://claude.ai/artifact/VC6dSWfbzoCZJTPYVDw7nA',dono:'Guilherme Nunes',frente:'Estoques e Expedição',
+   base:'Alocação de Lotes · atualizada pelo dono do painel',
+   d:'Acompanhamento diário da alocação de lotes e da programação de tratamento do algodão, por unidade e por pedido.',
+   telas:['Alocação por unidade','Onde está parado','Atendimento por safra','Programação de TSI','Estoque e critérios do lote','Semente matriz','Destino dos pedidos','Previsão de pedidos','Página do programador']},
+  {id:'tv-soja',cultura:'Soja',titulo:'Painel TV Soja',safra:'',cor:'#C8A565',
+   url:'https://claude.ai/artifact/GxD8wJw8X87EP67xyY88nh',dono:'Guilherme Nunes',frente:'Estoques e Expedição',
+   base:'Alocação de Lotes · atualizada pelo dono do painel',
+   d:'Acompanhamento da alocação de lotes de soja nas cinco unidades, com tratamento de sementes, estoque, matriz e destino dos pedidos.',
+   telas:['Alocação por unidade','Onde está parado','Atendimento por safra','Programação de TSI','Estoque e critérios do lote','Semente matriz','Destino dos pedidos','Previsão de pedidos']}
+];
+
 /* ============ DADOS FICTÍCIOS ============ */
 const fmt = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct = v => (v>0?'+':'')+fmt(v)+'%';
@@ -210,8 +225,9 @@ const FRENTES = [
     {id:'m-pagamentos',nome:'Entregas e pagamentos',desc:'Situação de ponta a ponta até a entrega na fazenda ou o pagamento do fornecedor, reaproveitando as ferramentas existentes.',sist:['SAP'],kpis:['Entregas previstas','Entregues','Pagamentos a vencer','Pagamentos em atraso'],cols:['OC','Fornecedor','Entrega','Vencimento','Situação']}]},
   {id:'estoques',n:2,nome:'Estoques e Expedição',resp:'Guilherme Nunes · Gabriela Kulman',itens:[
     {id:'m-inventario',nome:'Inventário de insumos de TSI',desc:'Comparação do estoque físico com o saldo registrado, com divergências e ajustes.',sist:['SAP','Planilhas'],kpis:['Itens inventariados','Divergências','Acurácia','Último inventário'],cols:['Insumo','Unidade','Físico','Registrado','Diferença']},
-    {id:'m-alocacao',nome:'Alocação de lotes',desc:'Cruzamento dos pedidos do Salesforce com o estoque disponível, alocando lotes conforme qualidade e destinação.',sist:['Salesforce','SimpleFarm'],kpis:['Pedidos a alocar','Lotes disponíveis','Alocados','Pendências de qualidade'],cols:['Pedido','Cliente','Cultivar','Lote','Situação']},
-    {id:'m-tratamento',nome:'Programação de tratamento',desc:'Programação do tratamento conforme o pacote contratado e a janela de entrega.',sist:['SAP','SimpleFarm'],kpis:['Ordens programadas','Na janela','Fora da janela','Capacidade usada'],cols:['Ordem','Pacote','Lote','Janela','Situação']},
+    {id:'m-alocacao',painel:true,nome:'Alocação de lotes',desc:'Cruzamento dos pedidos do Salesforce com o estoque disponível, alocando lotes conforme qualidade e destinação.',sist:['Salesforce','SimpleFarm'],kpis:['Pedidos a alocar','Lotes disponíveis','Alocados','Pendências de qualidade'],cols:['Pedido','Cliente','Cultivar','Lote','Situação']},
+    {id:'m-tratamento',painel:true,nome:'Programação de tratamento',desc:'Programação do tratamento conforme o pacote contratado e a janela de entrega.',sist:['SAP','SimpleFarm'],kpis:['Ordens programadas','Na janela','Fora da janela','Capacidade usada'],cols:['Ordem','Pacote','Lote','Janela','Situação']},
+    {id:'paineis',nome:'Painéis TV Algodão e Soja',ativo:true,ic:'bi'},
     {id:'m-expedicao',nome:'Expedição e faturamento',desc:'Acompanhamento da expedição e do faturamento dos pedidos alocados.',sist:['SimpleFarm','Agrotis'],kpis:['Cargas previstas','Expedidas','Faturadas','Pendentes'],cols:['Pedido','Carga','Destino','Data','Situação']}]},
   {id:'regulacao',n:3,nome:'Regulação e Suporte às Unidades',resp:'Edilson Souza',itens:[
     {id:'m-sei',nome:'Peticionamentos SEI · MAPA',desc:'Acompanhamento dos processos peticionados no SEI junto ao MAPA, com prazos e responsáveis.',sist:['SEI'],kpis:['Processos abertos','Aguardando MAPA','Prazos na semana','Concluídos no ano'],cols:['Processo','Assunto','Unidade','Prazo','Situação']},
@@ -230,7 +246,7 @@ const FRENTES = [
     {id:'m-beneficiamento',nome:'Parceiros de beneficiamento',desc:'Contratos com parceiros de beneficiamento e capacidade contratada por safra.',sist:['eLaw'],kpis:['Parceiros ativos','Capacidade contratada','Utilizada','Pendências'],cols:['Parceiro','Unidade','Capacidade','Utilizado','Situação']},
     {id:'m-vencimentos',nome:'Volumes, vencimentos e pagamentos',desc:'Vencimentos e pagamentos dos contratos, que podem alimentar Planejamento e Orçamento após validação.',sist:['eLaw','SAP'],kpis:['Vencimentos no mês','Pagamentos previstos','Pagos','Em atraso'],cols:['Contrato','Parcela','Valor','Vencimento','Situação']}]},
   {id:'indicadores',n:6,nome:'Indicadores e Automação',resp:'Guilherme Nunes · Valmir Neto',itens:[
-    {id:'m-paineis',nome:'Painéis Power BI',desc:'Painéis da área integrados ao Hub, com o mesmo acesso e a mesma fonte de cada frente.',sist:['Power BI'],kpis:['Painéis publicados','Atualizados hoje','Com falha','Acessos no mês'],cols:['Painel','Frente','Fonte','Atualização','Situação']},
+    {id:'paineis',nome:'Painéis da área',ativo:true,ic:'bi'},
     {id:'m-relatorios',nome:'Relatórios e automações',desc:'Relatórios em HTML e automações por regras: importações, validações, conciliações e sincronizações.',sist:['HTML','Scripts'],kpis:['Automações ativas','Execuções no mês','Falhas','Horas poupadas'],cols:['Automação','Frente','Frequência','Última execução','Situação']},
     {id:'m-agente',nome:'Agentes de IA',desc:'Agentes supervisionados que consultam fontes autorizadas e preparam análises preliminares. O primeiro candidato é o agente de desvios do PDCA.',sist:['IA'],kpis:['Agentes ativos','Análises preparadas','Validadas','Custo por análise'],cols:['Agente','Frente','Análise','Revisor','Situação'],futuro:true}]},
 ];
@@ -266,7 +282,7 @@ function renderFrentesHome(){
   document.getElementById('frentesHome').innerHTML = FRENTES.map(f=>{
     const ativos=f.itens.filter(m=>m.ativo).length;
     return `<div class="card frente ${f.piloto?'piloto':''}" data-ir="${f.itens[0].id}">
-      <div class="topo"><span class="n">0${f.n}</span>${f.piloto?'<span class="tag t-validado">Piloto ativo</span>':'<span class="tag t-dev">Em breve</span>'}</div>
+      <div class="topo"><span class="n">0${f.n}</span>${f.piloto?'<span class="tag t-validado">Piloto ativo</span>':ativos?'<span class="tag t-existe">Painéis conectados</span>':'<span class="tag t-dev">Em breve</span>'}</div>
       <h3>${f.nome}</h3><div class="resp">${f.resp}</div>
       <ul>${f.itens.map(m=>`<li class="${m.ativo?'on':''}">${m.nome}</li>`).join('')}</ul>
       <div style="font-size:10.5px;color:var(--muted);margin-top:auto;padding-top:4px">${ativos?`${ativos} de ${f.itens.length} módulos ativos`:`${f.itens.length} módulos previstos · mapeamento com a frente`}</div>
@@ -292,6 +308,7 @@ function renderModulo(m){
     <div class="card"><h4>Sistemas e controles hoje</h4><div style="display:flex;flex-wrap:wrap;gap:6px">${m.sist.map(x=>`<span class="chip">${x}</span>`).join('')}</div><p style="color:var(--muted);font-size:12px;margin-top:8px">Continuam como referência dos registros sob sua responsabilidade.</p></div>
     <div class="card"><h4>Situação no Seeds Hub</h4><p>${m.futuro?'Proposta para fases futuras, depois do piloto.':'Mapeamento com a frente pendente. Entra após os resultados do piloto.'}</p></div>
   </div>
+  ${m.painel?`<div class="card pn-ref" style="margin-top:16px"><div><b style="color:var(--verde-900)">Hoje acompanhado nos Painéis TV Algodão e Soja</b><div style="color:var(--muted);font-size:12.5px;margin-top:2px">Enquanto o módulo não entra no Hub, a rotina segue nos painéis mantidos pela frente.</div></div><a class="btn btn-verde btn-sm" href="#paineis">Ver painéis</a></div>`:''}
   <div class="previa">
     <div class="faixa-previa"><span>Prévia · disponível após o mapeamento com a frente</span></div>
     <div class="conteudo">
@@ -309,6 +326,26 @@ function renderModulo(m){
       ${conex.length?conex.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #EEF3F0;font-size:12.5px"><b>${c[0]} → ${c[3]}</b><div style="color:var(--muted)">${c[2]}</div></div>`).join(''):'<div class="vazio">Conexões a identificar no mapeamento da frente.</div>'}
     </div>
   </div>`;
+}
+
+function renderPaineis(){
+  const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('pnQtd').textContent = PAINEIS.length+' painéis em uso hoje';
+  document.getElementById('pnGrid').innerHTML = PAINEIS.map(p=>`
+    <div class="card pn-card">
+      <div class="pn-tela" style="--pn-c:${p.cor}" aria-hidden="true">
+        <span class="pn-tv">MODO TV</span>
+        <div><div class="pn-ey" style="color:${p.cor}">${esc(p.cultura)}${p.safra?' · '+esc(p.safra):''}</div><div class="pn-tit">${esc(p.titulo)}</div></div>
+        <div class="pn-mini"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pn-bars">${[60,85,40,95,70,55,90,35,75,65,80,50].map(h=>`<b style="height:${h}%"></b>`).join('')}</div>
+      </div>
+      <div class="pn-corpo">
+        <p>${esc(p.d)}</p>
+        <div class="pn-telas">${p.telas.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+        <div class="pn-meta"><div><b>Dono</b>${esc(p.dono)}</div><div><b>Frente</b>${esc(p.frente)}</div><div><b>Base</b>${esc(p.base)}</div></div>
+        <div class="pn-acoes">${p.url?`<a class="btn btn-verde" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir painel ↗</a>`:`<span class="btn btn-linha" title="Endereço a configurar em PAINEIS">Endereço a configurar</span>`}<a class="btn btn-linha" href="#m-alocacao">Ver módulo de alocação</a></div>
+      </div>
+    </div>`).join('');
 }
 
 function renderCapex(){
@@ -377,11 +414,11 @@ const APPS = [
   {k:'estoques',nome:'Estoques e Expedição',d:'Inventário de TSI, alocação de lotes e programação de tratamento.',ic:IC.caixa,tag:['t-dev','Em breve'],futuro:1,view:'m-alocacao'},
   {k:'regulacao',nome:'Regulação e Suporte',d:'Peticionamentos SEI/MAPA, inscrição de campos, RENASEM e GRUs.',ic:IC.reg,tag:['t-dev','Em breve'],futuro:1,view:'m-sei'},
   {k:'contratos',nome:'Parcerias e Contratos',d:'Contratos com cooperados e parceiros de beneficiamento, volumes e vencimentos.',ic:IC.contrato,tag:['t-dev','Em breve'],futuro:1,view:'m-cooperados'},
-  {k:'indicadores',nome:'Indicadores e Automação',d:'Painéis Power BI, relatórios e automações integrados ao Hub.',ic:IC.bi,tag:['t-dev','Em breve'],futuro:1,view:'m-paineis'},
+  {k:'indicadores',nome:'Painéis da área',d:'Painéis TV de Algodão e Soja em uso hoje: alocação de lotes, TSI, estoque e destino dos pedidos.',ic:IC.bi,tag:['t-existe','2 painéis conectados'],view:'paineis'},
   {k:'mercado',nome:'Inteligência de Mercado',d:'Indexadores de contratos e demanda por cultura para apoiar o planejamento.',ic:IC.mercado,tag:['t-proposto','Futuro'],futuro:1,view:'m-mercado'}
 ];
 function renderApps(){
-  renderFrentesHome();
+  renderFrentesHome(); renderPaineis();
   document.getElementById('apps').innerHTML = APPS.map(a=>`
    <div class="card app ${a.futuro?'futuro':''}" ${a.view?`data-ir="${a.view}"`:''}>
      <div class="ico">${a.ic}</div><h3>${a.nome}</h3><p>${a.d}</p>
@@ -799,10 +836,11 @@ document.getElementById('busca').addEventListener('keydown',e=>{
   else if(/capex|invest/.test(q)) ir('capex');
   else if(/dre/.test(q)) ir('m-dre');
   else if(/compra|requisi|fornecedor|pagamento/.test(q)) ir('m-solicitacoes');
+  else if(/algod|soja|painel|tv|aloca/.test(q)) ir('paineis');
   else if(/estoque|invent|lote|expedi|tratamento|tsi/.test(q)) ir('m-alocacao');
   else if(/regula|sei|mapa |renasem|gru|campo/.test(q)) ir('m-sei');
   else if(/contrato|cooperad|parceir|elaw/.test(q)) ir('m-cooperados');
-  else if(/indicador|power bi|painel|automa/.test(q)) ir('m-paineis');
+  else if(/indicador|power bi|automa/.test(q)) ir('m-relatorios');
   else if(/mercado|indexador/.test(q)) ir('m-mercado');
   else if(/orç|orc|custo/.test(q)) ir('planorc');
   else if(/plan|cen|versã|versa|cultivar|volume|fazenda|indústr|industr|saca|bg/.test(q)) ir('plansem');
@@ -840,6 +878,8 @@ const REDE_NOS = [
   {id:'regulacao',app:'regulacao',r:23,st:'proposto',ic:'reg'},
   {id:'contratos',app:'contratos',r:24,st:'proposto',ic:'contrato'},
   {id:'indicadores',app:'indicadores',r:24,st:'proposto',ic:'bi'},
+  {id:'tvalg',label:'Painel TV Algodão',sub:'Alocação de lotes, TSI, estoque e destino dos pedidos de algodão. Em uso hoje.',r:22,st:'existe',ic:'bi',view:'paineis'},
+  {id:'tvsoja',label:'Painel TV Soja',sub:'Alocação de lotes, TSI, estoque e destino dos pedidos de soja. Em uso hoje.',r:22,st:'existe',ic:'bi',view:'paineis'},
   {id:'sap',label:'SAP',sub:'Ordens, requisições e investimentos',r:15,tipo:'fonte'},
   {id:'sac',label:'SAC',sub:'Extração do realizado para o PDCA',r:15,tipo:'fonte'},
   {id:'bi',label:'BI CAPEX',sub:'BI corporativo de investimentos',r:14,tipo:'fonte'},
@@ -873,6 +913,12 @@ const REDE_LIG = [
   ['regulacao','plansem','Campos inscritos e mapas de produção'],
   ['pdca','indicadores','Indicadores de despesas validados'],
   ['estoques','indicadores','Acurácia de estoque e expedição'],
+  ['estoques','tvalg','Alocação de lotes e programação de TSI do algodão'],
+  ['estoques','tvsoja','Alocação de lotes e programação de TSI da soja'],
+  ['sf','tvalg','Pedidos vendidos e janelas de embarque'],
+  ['sf','tvsoja','Pedidos vendidos e janelas de embarque'],
+  ['tvalg','indicadores','Painel publicado e acessado pelo Hub'],
+  ['tvsoja','indicadores','Painel publicado e acessado pelo Hub'],
   ['sei','regulacao','Situação dos processos no MAPA'],
   ['elaw','contratos','Tratativas e minutas']
 ];

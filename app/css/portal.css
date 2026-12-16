@@ -365,6 +365,29 @@ footer .in{max-width:1320px;margin:0 auto;padding:26px 28px;display:flex;justify
 .nav .sub a.ativo{background:var(--creme)}
 @media(max-width:900px){.barra-l{grid-template-columns:100px 1fr 110px}}
 .vazio{font-size:12px;color:var(--muted);text-align:center;padding:24px 8px;border:1px dashed #C9D6CF;border-radius:12px}
+/* Painéis da área */
+.pn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.pn-card{display:flex;flex-direction:column;gap:14px;padding:0;overflow:hidden}
+.pn-tela{position:relative;aspect-ratio:16/6;background:#182723;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;color:#F0F0F0}
+.pn-tela .pn-ey{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:600}
+.pn-tela .pn-tit{font-size:24px;font-weight:700;line-height:1.1;margin-top:4px}
+.pn-tela .pn-mini{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pn-tela .pn-mini i{display:block;height:26px;border:1px solid #33493F;background:#1F3029;position:relative}
+.pn-tela .pn-mini i::before{content:"";position:absolute;left:6px;top:0;width:14px;height:2px;background:var(--pn-c)}
+.pn-tela .pn-bars{display:flex;align-items:flex-end;gap:4px;height:34px}
+.pn-tela .pn-bars b{flex:1;background:#33493F;border-radius:2px 2px 0 0}
+.pn-tela .pn-bars b:nth-child(odd){background:var(--pn-c)}
+.pn-tela .pn-tv{position:absolute;right:14px;top:14px;font-size:10px;letter-spacing:1px;border:1px solid #33493F;padding:2px 8px;border-radius:99px;color:#A3B8AD}
+.pn-corpo{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px}
+.pn-corpo p{font-size:13px;color:var(--muted)}
+.pn-telas{display:flex;flex-wrap:wrap;gap:6px}
+.pn-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px}
+.pn-meta div{background:#F4FBF7;border-radius:10px;padding:8px 10px}
+.pn-meta b{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+.pn-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.pn-aviso{margin-top:6px;font-size:12px;color:var(--muted);background:#fff;border:1px dashed #D9E4DE;border-radius:12px;padding:10px 12px}
+.pn-ref{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.pn-grid{grid-template-columns:1fr}.pn-meta{grid-template-columns:1fr 1fr}}
 
 [hidden]{display:none!important}
 /* ---------- Conta do usuário ---------- */
